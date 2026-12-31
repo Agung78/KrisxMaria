@@ -43,8 +43,8 @@ export function initCopyAddress(): void {
     if (labelEl) labelEl.textContent = ok ? 'Tersalin' : 'Gagal menyalin';
 
     let announcement = ok
-      ? 'Alamat disalin ke papan klip.'
-      : 'Tidak dapat menyalin alamat secara otomatis.';
+      ? 'Alamat sudah disalin.'
+      : 'Alamat tidak dapat disalin otomatis.';
     if (announcement === lastCopyAnnouncement) {
       announcement += '\u00A0';
     }

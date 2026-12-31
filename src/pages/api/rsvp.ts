@@ -67,7 +67,7 @@ export const POST: APIRoute = async ({ request }) => {
     typeof body.guest_name === 'string' ? body.guest_name.trim() : '';
   if (guestName.length < 1 || guestName.length > 120) {
     return json(
-      { error: 'Mohon isi nama Anda (1–120 karakter).' },
+      { error: 'Mohon isi nama lengkap Anda (1–120 karakter).' },
       400,
     );
   }
@@ -85,7 +85,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (attendance !== 'tidak_hadir') {
     const parsedCount = Number(body.guest_count);
     if (!Number.isInteger(parsedCount) || parsedCount < 1 || parsedCount > 5) {
-      return json({ error: 'Jumlah tamu harus antara 1 sampai 5.' }, 400);
+      return json({ error: 'Jumlah tamu harus antara 1 dan 5.' }, 400);
     }
     guestCount = parsedCount;
 

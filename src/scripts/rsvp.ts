@@ -348,7 +348,7 @@ export function initRsvp(prefersReducedMotion: boolean): void {
     if (filtered.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'wishes-empty';
-      empty.textContent = 'Belum ada catatan pada kategori ini.';
+      empty.textContent = 'Belum ada ucapan di kategori ini.';
       wishesList.appendChild(empty);
       wishesList.classList.remove('more-start', 'more-end');
       return;
@@ -476,7 +476,7 @@ export function initRsvp(prefersReducedMotion: boolean): void {
     const errMsg = document.createElement('p');
     errMsg.className = 'wishes-empty';
     errMsg.textContent =
-      'Daftar ucapan belum dapat dimuat saat ini. Periksa koneksi lalu coba muat ulang.';
+      'Daftar ucapan belum dapat dimuat. Periksa koneksi Anda, lalu muat ulang.';
 
     const retryBtn = document.createElement('button');
     retryBtn.type = 'button';
@@ -584,8 +584,8 @@ export function initRsvp(prefersReducedMotion: boolean): void {
       const isTimeout = err instanceof DOMException && err.name === 'TimeoutError';
       setFeedback(
         isTimeout
-          ? 'Permintaan terlalu lama merespons. Silakan periksa koneksi dan coba lagi.'
-          : 'Koneksi terputus saat mengirim konfirmasi. Periksa internet Anda dan coba lagi.',
+          ? 'Server terlalu lama merespons. Periksa koneksi Anda, lalu coba lagi.'
+          : 'Koneksi terputus saat mengirim konfirmasi. Periksa koneksi internet Anda, lalu coba lagi.',
         'error',
       );
     } finally {

@@ -32,7 +32,7 @@ export interface CreateRsvpInput {
 
 export class DatabaseNotConfiguredError extends Error {
   constructor() {
-    super('DATABASE_URL belum dikonfigurasi pada lingkungan produksi.');
+    super('Konfirmasi kehadiran belum tersedia karena database belum dikonfigurasi.');
     this.name = 'DatabaseNotConfiguredError';
   }
 }
