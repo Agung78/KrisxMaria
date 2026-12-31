@@ -5,13 +5,25 @@ import { WEDDING } from '../data/wedding';
 <section id="acara" class="events-section" aria-label="Jadwal acara pernikahan" tabindex="-1">
   <span class="songket-divider" aria-hidden="true"></span>
 
-  {WEDDING.events.map((ev) => {
+  {WEDDING.events.map((ev, idx) => {
     const isIvory = ev.theme === 'ivory';
     return (
-      <article
-        id={`event-${ev.id}`}
-        class={`event-band ${isIvory ? 'event-band--ivory' : 'event-band--burgundy'}`}
-      >
+      <>
+        {idx === 1 && (
+          <div class="act-bridge" aria-hidden="true">
+            <span class="songket-divider"></span>
+            <span class="act-seal">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path d="M12 2 22 12 12 22 2 12Z"></path>
+                <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </span>
+          </div>
+        )}
+        <article
+          id={`event-${ev.id}`}
+          class={`event-band ${isIvory ? 'event-band--ivory' : 'event-band--burgundy'}`}
+        >
         <div class="section-inner event-grid">
           <div class="event-date-col">
             <span class="event-act">
@@ -36,7 +48,7 @@ import { WEDDING } from '../data/wedding';
           </div>
 
           <div class="event-detail-col">
-            <h2 class="event-title">{ev.title}</h2>
+            <h2 class="event-title" data-reveal="mask">{ev.title}</h2>
             <p class="event-time">{ev.timeDisplay}</p>
 
             <div class="event-rule" data-reveal="rule" aria-hidden="true"></div>
@@ -106,6 +118,7 @@ import { WEDDING } from '../data/wedding';
           </div>
         </div>
       </article>
+      </>
     );
   })}
 
@@ -144,13 +157,46 @@ import { WEDDING } from '../data/wedding';
   /* Act II — Evening Reception on Deep Burgundy */
   .event-band--burgundy {
     background-color: var(--bg-burgundy-plate);
-    background-image: radial-gradient(
-      circle at 80% 30%,
-      rgba(110, 28, 40, 0.45),
-      transparent 55%
-    );
+    background-image:
+      var(--velvet-grain),
+      radial-gradient(
+        circle at 80% 30%,
+        rgba(110, 28, 40, 0.45),
+        transparent 55%
+      );
+    background-repeat: repeat, no-repeat;
     color: var(--ink-champagne);
     border-top: 1px solid var(--hairline-gold-strong);
+  }
+
+  /* Morning-to-evening Balinese diamond seal between Act I & Act II */
+  .act-bridge {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .act-seal {
+    position: absolute;
+    z-index: 2;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+    transform: rotate(45deg);
+    background: var(--bg-oxblood-deep);
+    border: 1px solid var(--gold-bright);
+    color: var(--gold-bright);
+    box-shadow: 0 4px 14px rgba(8, 2, 4, 0.55);
+  }
+
+  .act-seal svg {
+    transform: rotate(-45deg);
+    width: 16px;
+    height: 16px;
   }
 
   .event-grid {
@@ -277,14 +323,14 @@ import { WEDDING } from '../data/wedding';
     color: var(--ink-muted-dark);
   }
 
-  /* Inline Copy Address utility with generous touch comfort */
+  /* Inline Copy Address utility with WCAG 44px touch target */
   .copy-addr-btn {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    min-height: 36px;
-    padding: 6px 10px;
-    margin: 0 0 22px -10px;
+    min-height: 44px;
+    padding: 10px 12px;
+    margin: 0 0 18px -12px;
     border: 0;
     border-radius: 2px;
     background: transparent;
@@ -352,6 +398,9 @@ import { WEDDING } from '../data/wedding';
   }
 
   .gcal-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     font-family: var(--font-ui);
     font-size: 0.84rem;
     font-weight: 500;

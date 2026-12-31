@@ -21,16 +21,44 @@
   --hairline-gold-strong: rgba(212, 174, 94, 0.62);
   --hairline-burgundy: rgba(54, 14, 20, 0.2);
 
-  /* Typography — self-hosted via @fontsource */
-  --font-display: 'Bodoni Moda Variable', 'Bodoni Moda', Georgia, serif;
-  --font-body: 'Baskervville', Georgia, serif;
-  --font-ui: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, sans-serif;
+  /* Progressive OKLCH surface/hover mixes */
+  --bg-burgundy-hover: color-mix(in oklch, var(--bg-burgundy) 84%, var(--gold-foil));
+  --gold-wash-soft: color-mix(in oklch, var(--gold-foil) 14%, transparent);
+  --gold-wash-mid: color-mix(in oklch, var(--gold-foil) 24%, transparent);
+  --border-gold-focus: color-mix(in oklch, var(--gold-bright) 92%, var(--ink-ivory));
+
+  /* Typography — self-hosted via @fontsource with metric-matched fallbacks */
+  --font-display: 'Bodoni Moda Variable', 'Bodoni Moda Fallback', Georgia, serif;
+  --font-body: 'Baskervville', 'Baskervville Fallback', Georgia, serif;
+  --font-ui: 'Hanken Grotesk Variable', 'Hanken Grotesk Fallback', system-ui, sans-serif;
+
+  /* Fluid semantic type scale */
+  --type-caption: clamp(0.72rem, 0.7rem + 0.12vw, 0.78rem);
+  --type-label: clamp(0.78rem, 0.75rem + 0.16vw, 0.86rem);
+  --type-body-sm: clamp(0.88rem, 0.84rem + 0.2vw, 0.96rem);
+  --type-body: clamp(1rem, 0.92rem + 0.32vw, 1.14rem);
+  --type-h3: clamp(1.5rem, 1.05rem + 2vw, 2rem);
+  --type-h2: clamp(1.95rem, 1.15rem + 3.2vw, 3rem);
+  --type-h1: clamp(2.15rem, 1rem + 5.2vw, 4.9rem);
+  --type-display: clamp(2.45rem, 1.3rem + 5.6vw, 5.4rem);
+
+  /* Consistent spacing rhythm */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2.25rem;
+  --space-xl: 3.5rem;
+  --space-2xl: 4.5rem;
+  --space-3xl: clamp(3.5rem, 8vw, 6rem);
 
   /* Persistent woven Songket spine geometry */
   --rail-w: 44px;
 
   /* Surface & material craft */
   --ivory-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+  --velvet-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
   --gold-sheen: linear-gradient(
     110deg,
     transparent 22%,
@@ -55,6 +83,11 @@
 
 @media (prefers-contrast: more) {
   :root {
+    --ink-muted-dark: #f0dec2;
+    --ink-muted-light: #3d1218;
+    --hairline-gold: rgba(235, 200, 120, 0.72);
+    --hairline-gold-strong: #f0d797;
+    --hairline-burgundy: rgba(54, 14, 20, 0.56);
     --scrollbar-thumb: #f8f1e4;
     --scrollbar-track: #000000;
   }

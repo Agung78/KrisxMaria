@@ -5,7 +5,7 @@
   <div class="section-inner rsvp-grid">
     <!-- Engraved RSVP & Ucapan form -->
     <div class="rsvp-form-col">
-      <h2 id="rsvp-heading" class="rsvp-title" data-reveal="up">
+      <h2 id="rsvp-heading" class="rsvp-title" data-reveal="mask">
         Konfirmasi Kehadiran &amp; Ucapan
       </h2>
       <p class="rsvp-intro" data-reveal="up">
@@ -129,6 +129,10 @@
         <p id="rsvp-feedback" class="rsvp-feedback" role="status" aria-live="polite"></p>
 
         <button id="rsvp-submit" type="submit" class="btn-gold rsvp-submit">
+          <svg class="rsvp-spinner" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" opacity="0.28"></circle>
+            <path d="M21 12a9 9 0 0 0-9-9" stroke-linecap="round"></path>
+          </svg>
           <span class="rsvp-submit-label">Kirim Konfirmasi &amp; Ucapan</span>
         </button>
       </form>
@@ -182,12 +186,15 @@
 <style>
   .rsvp-section {
     background-color: var(--bg-oxblood);
-    background-image: radial-gradient(
-      circle at 18% 12%,
-      rgba(74, 20, 28, 0.5),
-      transparent 52%
-    );
-    padding-block: clamp(56px, 8vw, 96px);
+    background-image:
+      var(--velvet-grain),
+      radial-gradient(
+        circle at 18% 12%,
+        rgba(74, 20, 28, 0.5),
+        transparent 52%
+      );
+    background-repeat: repeat, no-repeat;
+    padding-block: var(--space-3xl);
     content-visibility: auto;
     contain-intrinsic-size: auto none auto 780px;
   }
@@ -496,6 +503,22 @@
     width: 100%;
   }
 
+  @keyframes rsvp-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .rsvp-spinner {
+    display: none;
+    flex-shrink: 0;
+    animation: rsvp-spin 720ms linear infinite;
+  }
+
+  .rsvp-submit[data-loading='true'] .rsvp-spinner {
+    display: block;
+  }
+
   /* Live Ucapan wall */
   .wishes-col {
     display: flex;
@@ -587,8 +610,8 @@
   .filter-tab {
     position: relative;
     flex: none;
-    min-height: 36px;
-    padding: 5px 12px;
+    min-height: 44px;
+    padding: 8px 14px;
     border: 1px solid var(--hairline-gold);
     border-radius: 2px;
     background: transparent;

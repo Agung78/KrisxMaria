@@ -1,0 +1,152 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Halaman Tidak Ditemukan — Maria & Chris"
+  description="Halaman yang Anda tuju tidak tersedia. Kembali ke undangan pernikahan Maria & Chris."
+  lockGate={false}
+  noindex={true}
+>
+  <main id="main-content" class="notfound-page damask-surface">
+    <div class="notfound-card">
+      <svg class="nf-tick nf-tick--tl" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path d="M1 13V1h12" stroke="currentColor" stroke-width="1.25"></path>
+        <circle cx="4" cy="4" r="1" fill="currentColor"></circle>
+      </svg>
+      <svg class="nf-tick nf-tick--tr" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path d="M13 13V1H1" stroke="currentColor" stroke-width="1.25"></path>
+        <circle cx="10" cy="4" r="1" fill="currentColor"></circle>
+      </svg>
+      <svg class="nf-tick nf-tick--bl" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path d="M1 1v12h12" stroke="currentColor" stroke-width="1.25"></path>
+        <circle cx="4" cy="10" r="1" fill="currentColor"></circle>
+      </svg>
+      <svg class="nf-tick nf-tick--br" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path d="M13 1v12H1" stroke="currentColor" stroke-width="1.25"></path>
+        <circle cx="10" cy="10" r="1" fill="currentColor"></circle>
+      </svg>
+
+      <picture>
+        <source type="image/avif" srcset="/plates/balinese-crest.avif" />
+        <source type="image/webp" srcset="/plates/balinese-crest.webp" />
+        <img
+          src="/plates/balinese-crest.webp"
+          alt="Lambang ukiran Bali Maria & Chris"
+          width="561"
+          height="423"
+          class="nf-crest"
+          decoding="async"
+        />
+      </picture>
+
+      <p class="nf-code" aria-hidden="true">404</p>
+      <h1 class="nf-title">Halaman Tidak Ditemukan</h1>
+      <p class="nf-copy">
+        Tautan yang Anda buka mungkin sudah dipindahkan atau tidak tersedia.
+        Silakan kembali ke undangan pernikahan Maria&nbsp;&amp;&nbsp;Chris.
+      </p>
+
+      <a href="/" class="btn-gold nf-cta">
+        <span>Kembali ke Undangan</span>
+        <svg class="m-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"></path>
+          <path d="m13 6 6 6-6 6"></path>
+        </svg>
+      </a>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .notfound-page {
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(32px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+      max(32px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  }
+
+  .notfound-card {
+    position: relative;
+    width: min(100%, 520px);
+    padding: clamp(32px, 6vw, 48px) clamp(24px, 5vw, 44px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    background: linear-gradient(
+      180deg,
+      rgba(36, 9, 13, 0.92) 0%,
+      rgba(28, 6, 10, 0.97) 100%
+    );
+    border: 1px solid var(--hairline-gold-strong);
+    outline: 1px solid rgba(212, 174, 94, 0.22);
+    outline-offset: -7px;
+    box-shadow: var(--shadow-plate);
+  }
+
+  .nf-tick {
+    position: absolute;
+    color: var(--gold-bright);
+    opacity: 0.78;
+    pointer-events: none;
+  }
+  .nf-tick--tl {
+    top: 3px;
+    left: 3px;
+  }
+  .nf-tick--tr {
+    top: 3px;
+    right: 3px;
+  }
+  .nf-tick--bl {
+    bottom: 3px;
+    left: 3px;
+  }
+  .nf-tick--br {
+    bottom: 3px;
+    right: 3px;
+  }
+
+  .nf-crest {
+    width: clamp(120px, 34vw, 172px);
+    height: auto;
+    margin-bottom: 14px;
+    filter: drop-shadow(0 8px 18px rgba(8, 2, 4, 0.55));
+  }
+
+  .nf-code {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.4rem, 10vw, 5.2rem);
+    font-weight: 500;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    color: var(--gold-bright);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nf-title {
+    margin: 12px 0 10px;
+    font-family: var(--font-display);
+    font-size: clamp(1.55rem, 4.5vw, 2.05rem);
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--ink-ivory);
+  }
+
+  .nf-copy {
+    margin: 0 0 26px;
+    max-width: 40ch;
+    font-family: var(--font-body);
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: var(--ink-muted-dark);
+  }
+
+  .nf-cta {
+    min-width: 220px;
+  }
+</style>

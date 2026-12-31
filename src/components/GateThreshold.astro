@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import coupleSeated from '../assets/photos/couple-seated.png';
 ---
 
@@ -14,29 +14,40 @@ import coupleSeated from '../assets/photos/couple-seated.png';
 
   <!-- Left parting embossed damask door leaf with Candi Bentar half -->
   <div class="gate-leaf gate-leaf--left damask-surface" aria-hidden="true">
-    <img
-      src="/plates/candi-bentar-left.png"
-      alt=""
-      width="282"
-      height="778"
-      class="gate-pillar gate-pillar--left"
-      loading="eager"
-      decoding="async"
-    />
+    <picture>
+      <source type="image/avif" srcset="/plates/candi-bentar-left.avif" />
+      <source type="image/webp" srcset="/plates/candi-bentar-left.webp" />
+      <img
+        src="/plates/candi-bentar-left.webp"
+        alt=""
+        width="282"
+        height="778"
+        class="gate-pillar gate-pillar--left"
+        loading="eager"
+        decoding="async"
+      />
+    </picture>
   </div>
 
   <!-- Right parting embossed damask door leaf with Candi Bentar half -->
   <div class="gate-leaf gate-leaf--right damask-surface" aria-hidden="true">
-    <img
-      src="/plates/candi-bentar-right.png"
-      alt=""
-      width="285"
-      height="778"
-      class="gate-pillar gate-pillar--right"
-      loading="eager"
-      decoding="async"
-    />
+    <picture>
+      <source type="image/avif" srcset="/plates/candi-bentar-right.avif" />
+      <source type="image/webp" srcset="/plates/candi-bentar-right.webp" />
+      <img
+        src="/plates/candi-bentar-right.webp"
+        alt=""
+        width="285"
+        height="778"
+        class="gate-pillar gate-pillar--right"
+        loading="eager"
+        decoding="async"
+      />
+    </picture>
   </div>
+
+  <!-- Candlelit warm gold seam glow behind the center split -->
+  <div class="gate-seam-glow" aria-hidden="true"></div>
 
   <!-- Subtle engraved gold diamond clasp at top center seam -->
   <span class="gate-clasp" aria-hidden="true">
@@ -51,13 +62,16 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     <div class="gate-stage">
       <div class="gate-portrait-peek" aria-hidden="true">
         <div class="gate-portrait-inner">
-          <Image
+          <Picture
             src={coupleSeated}
+            formats={['avif', 'webp']}
+            fallbackFormat="webp"
             alt=""
             widths={[360, 560]}
             sizes="(min-width: 768px) 240px, 176px"
             class="gate-portrait-img"
             loading="eager"
+            decoding="async"
             fetchpriority="high"
           />
         </div>
@@ -101,9 +115,9 @@ import coupleSeated from '../assets/photos/couple-seated.png';
         </svg>
       </div>
 
-      <h1 id="gate-title" class="gate-title">
+      <p id="gate-title" class="gate-title">
         Maria <em class="amp-italic">&amp;</em> Chris
-      </h1>
+      </p>
       <p class="gate-meta">Senin, 8 Februari 2027 · Gianyar, Bali</p>
 
       <button id="open-gate-btn" type="button" class="btn-gold gate-cta">
@@ -113,12 +127,17 @@ import coupleSeated from '../assets/photos/couple-seated.png';
           <path d="m13 6 6 6-6 6"></path>
         </svg>
       </button>
+
+      <p class="gate-hint" aria-hidden="true">Usap ke atas atau ketuk tombol untuk membuka</p>
     </div>
   </div>
 </div>
 
 <style>
   .gate-overlay {
+    --gate-drag: 0;
+    --gate-px: 0;
+    --gate-py: 0;
     position: fixed;
     inset: 0;
     z-index: 90;
@@ -129,6 +148,7 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     perspective: 1600px;
     visibility: visible;
     opacity: 1;
+    touch-action: pan-x pinch-zoom;
     transition: visibility 0s linear 0.96s;
   }
 
@@ -148,6 +168,41 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     opacity: 0;
   }
 
+  /* Candlelit antique-gold light leak along center seam */
+  .gate-seam-glow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: min(56vw, 420px);
+    transform: translateX(-50%) scaleX(calc(0.45 + var(--gate-drag) * 0.9));
+    z-index: 2;
+    pointer-events: none;
+    opacity: calc(var(--gate-drag) * 0.92);
+    background: radial-gradient(
+      ellipse 52% 60% at 50% 42%,
+      rgba(228, 196, 122, 0.34) 0%,
+      rgba(212, 174, 94, 0.12) 48%,
+      transparent 76%
+    );
+    transition:
+      opacity 420ms var(--ease-ui),
+      transform 520ms var(--ease-gate);
+  }
+
+  .gate-overlay.is-peeking .gate-seam-glow {
+    opacity: 0.62;
+    transform: translateX(-50%) scaleX(0.85);
+  }
+
+  .gate-overlay.is-open .gate-seam-glow {
+    opacity: 0.85;
+    transform: translateX(-50%) scaleX(1.65);
+    transition:
+      opacity 580ms var(--ease-gate) 180ms,
+      transform 680ms var(--ease-gate);
+  }
+
   .gate-leaf {
     position: absolute;
     top: 0;
@@ -158,9 +213,22 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     padding-bottom: clamp(180px, 28dvh, 250px);
     overflow: hidden;
     backface-visibility: hidden;
-    will-change: transform;
     transition: transform var(--dur-gate) var(--ease-gate);
     box-shadow: inset 0 0 90px rgba(10, 2, 4, 0.6);
+  }
+
+  /* Apply GPU promotion strictly during active animation or drag */
+  .gate-overlay.is-animating .gate-leaf,
+  .gate-overlay.is-dragging .gate-leaf {
+    will-change: transform;
+  }
+
+  .gate-overlay.is-dragging .gate-leaf,
+  .gate-overlay.is-dragging .gate-seam-glow,
+  .gate-overlay.is-dragging .gate-clasp,
+  .gate-overlay.is-dragging .gate-portrait-peek,
+  .gate-overlay.is-dragging .gate-panel {
+    transition: none;
   }
 
   .gate-leaf--left {
@@ -168,6 +236,9 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     justify-content: flex-end;
     padding-right: clamp(82px, 21vw, 118px);
     transform-origin: left center;
+    transform:
+      translateX(calc(var(--gate-drag) * -32%))
+      rotateY(calc(var(--gate-drag) * 5deg));
   }
 
   .gate-leaf--right {
@@ -175,6 +246,20 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     justify-content: flex-start;
     padding-left: clamp(82px, 21vw, 118px);
     transform-origin: right center;
+    transform:
+      translateX(calc(var(--gate-drag) * 32%))
+      rotateY(calc(var(--gate-drag) * -5deg));
+  }
+
+  /* Hover/focus crack-open anticipation */
+  .gate-overlay.is-peeking .gate-leaf--left {
+    transform: translateX(-14px) rotateY(2deg);
+    transition-duration: 420ms;
+  }
+
+  .gate-overlay.is-peeking .gate-leaf--right {
+    transform: translateX(14px) rotateY(-2deg);
+    transition-duration: 420ms;
   }
 
   /* Tapered vertical center seam that melts cleanly into top & bottom oxblood */
@@ -222,12 +307,12 @@ import coupleSeated from '../assets/photos/couple-seated.png';
 
   .gate-clasp {
     position: absolute;
-    top: clamp(16px, 3dvh, 28px);
+    top: max(clamp(16px, 3dvh, 28px), env(safe-area-inset-top));
     left: 50%;
     z-index: 3;
-    transform: translateX(-50%);
+    transform: translateX(-50%) rotate(calc(var(--gate-drag) * 45deg));
     color: var(--gold-bright);
-    opacity: 0.85;
+    opacity: calc(0.85 - var(--gate-drag) * 0.45);
     filter: drop-shadow(0 2px 8px rgba(8, 2, 4, 0.72));
     transition:
       opacity 280ms var(--ease-ui),
@@ -235,9 +320,14 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     pointer-events: none;
   }
 
+  .gate-overlay.is-peeking .gate-clasp {
+    transform: translateX(-50%) rotate(45deg) scale(1.1);
+    opacity: 1;
+  }
+
   .gate-overlay.is-open .gate-clasp {
     opacity: 0;
-    transform: translateX(-50%) scale(1.25);
+    transform: translateX(-50%) rotate(45deg) scale(1.25);
   }
 
   .gate-pillar {
@@ -255,7 +345,11 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     z-index: 4;
     width: 100%;
     height: 100dvh;
-    padding: clamp(32px, 5dvh, 52px) 20px clamp(24px, 4dvh, 42px);
+    padding:
+      max(clamp(28px, 4.5dvh, 52px), env(safe-area-inset-top))
+      max(20px, env(safe-area-inset-right))
+      max(clamp(22px, 3.8dvh, 42px), env(safe-area-inset-bottom))
+      max(20px, env(safe-area-inset-left));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -272,18 +366,25 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     width: 100%;
   }
 
-  /* Recessed double-beveled antique-gold mat framing the portrait */
+  /* Recessed double-beveled antique-gold mat framing the portrait (locked 3:4 at all viewports) */
   .gate-portrait-peek {
-    height: min(41dvh, 336px);
+    position: relative;
+    width: min(62vw, 248px, calc(39dvh * 0.75));
+    height: auto;
     aspect-ratio: 3 / 4;
-    max-width: min(46vw, 244px);
     padding: 6px;
-    background: linear-gradient(155deg, #e8ca82 0%, #c89d49 48%, #77551c 100%);
+    background: linear-gradient(
+      calc(155deg + var(--gate-px) * 18deg),
+      #e8ca82 0%,
+      #c89d49 48%,
+      #77551c 100%
+    );
     border: 1px solid rgba(255, 245, 214, 0.4);
     box-shadow:
       inset 0 1px 0 rgba(255, 248, 224, 0.6),
       inset 0 -1px 3px rgba(42, 11, 16, 0.65),
-      0 22px 50px rgba(6, 1, 2, 0.8);
+      calc(var(--gate-px) * -6px) calc(22px + var(--gate-py) * -4px) 50px rgba(6, 1, 2, 0.8);
+    transform: scale(calc(1 + var(--gate-drag) * 0.03));
     transition:
       opacity 380ms var(--ease-ui),
       transform 460ms var(--ease-gate);
@@ -295,6 +396,13 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     padding: 2px;
     background: var(--bg-oxblood-deep);
     box-shadow: inset 0 0 0 1px rgba(212, 174, 94, 0.35);
+    overflow: hidden;
+  }
+
+  .gate-portrait-inner :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   .gate-overlay.is-open .gate-portrait-peek {
@@ -314,19 +422,27 @@ import coupleSeated from '../assets/photos/couple-seated.png';
   .gate-panel {
     position: relative;
     width: min(100%, 440px);
-    padding: 22px 22px 24px;
+    padding: 22px 22px 20px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    background: linear-gradient(
-      180deg,
-      rgba(36, 9, 13, 0.92) 0%,
-      rgba(28, 6, 10, 0.97) 100%
-    );
+    background:
+      radial-gradient(
+        circle at calc(50% + var(--gate-px) * 32%) calc(20% + var(--gate-py) * 24%),
+        rgba(228, 196, 122, 0.09) 0%,
+        transparent 58%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(36, 9, 13, 0.92) 0%,
+        rgba(28, 6, 10, 0.97) 100%
+      );
     border: 1px solid var(--hairline-gold-strong);
     outline: 1px solid rgba(212, 174, 94, 0.22);
     outline-offset: -7px;
     box-shadow: 0 20px 52px rgba(6, 1, 2, 0.72);
+    opacity: calc(1 - var(--gate-drag) * 0.32);
+    transform: translateY(calc(var(--gate-drag) * -10px));
     transition:
       opacity 340ms var(--ease-ui),
       transform 420ms var(--ease-gate);
@@ -376,7 +492,7 @@ import coupleSeated from '../assets/photos/couple-seated.png';
 
   .gate-guest-prefix {
     font-family: var(--font-ui);
-    font-size: 0.72rem;
+    font-size: var(--type-caption);
     letter-spacing: 0.08em;
     color: var(--ink-muted-dark);
   }
@@ -414,7 +530,86 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     width: min(100%, 260px);
   }
 
-  @media (min-width: 960px) {
+  .gate-hint {
+    display: none;
+    margin: 12px 0 0;
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted-dark);
+    opacity: 0.85;
+  }
+
+  @media (hover: none) {
+    .gate-hint {
+      display: block;
+    }
+  }
+
+  /* Landscape mobile: clean 2-column composition so portrait & CTA never clip */
+  @media (max-height: 540px) and (orientation: landscape) {
+    .gate-content {
+      flex-direction: row;
+      gap: 28px;
+      padding-block: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-bottom));
+      padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+    }
+
+    .gate-stage {
+      width: auto;
+    }
+
+    .gate-portrait-peek {
+      width: min(210px, calc(74dvh * 0.75));
+      height: auto;
+    }
+
+    .gate-panel {
+      width: min(56vw, 430px);
+      padding: 16px 24px 16px;
+    }
+
+    .gate-cartouche {
+      margin-bottom: 8px;
+      gap: 3px;
+    }
+
+    .gate-title {
+      font-size: clamp(1.75rem, 4.5vw, 2.35rem);
+    }
+
+    .gate-meta {
+      margin: 4px 0 12px;
+      font-size: 0.82rem;
+    }
+
+    .gate-hint {
+      display: none;
+    }
+
+    .gate-leaf {
+      padding-bottom: 0;
+    }
+
+    .gate-leaf--left {
+      justify-content: flex-start;
+      padding-right: 0;
+      padding-left: clamp(8px, 2vw, 24px);
+    }
+
+    .gate-leaf--right {
+      justify-content: flex-end;
+      padding-left: 0;
+      padding-right: clamp(8px, 2vw, 24px);
+    }
+
+    .gate-pillar {
+      height: min(84dvh, 320px);
+      opacity: 0.34;
+    }
+  }
+
+  @media (min-width: 960px) and (min-height: 541px) {
     .gate-leaf {
       padding-bottom: clamp(210px, 28dvh, 270px);
     }
@@ -431,8 +626,8 @@ import coupleSeated from '../assets/photos/couple-seated.png';
       gap: 24px;
     }
     .gate-portrait-peek {
-      height: min(44dvh, 396px);
-      max-width: 298px;
+      width: min(298px, calc(44dvh * 0.75));
+      height: auto;
     }
     .gate-panel {
       padding: 24px 36px 26px;
@@ -453,8 +648,13 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     .gate-overlay.is-open .gate-leaf--right,
     .gate-overlay.is-open .gate-portrait-peek,
     .gate-overlay.is-open .gate-panel,
-    .gate-overlay.is-open .gate-clasp {
+    .gate-overlay.is-open .gate-clasp,
+    .gate-overlay.is-peeking .gate-leaf--left,
+    .gate-overlay.is-peeking .gate-leaf--right {
       transform: none;
+    }
+    .gate-hint {
+      display: none;
     }
   }
 </style>

@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { WEDDING } from '../data/wedding';
 import coupleSeated from '../assets/photos/couple-seated.png';
 ---
@@ -7,15 +7,19 @@ import coupleSeated from '../assets/photos/couple-seated.png';
 <section id="mempelai" class="couple-section damask-surface" aria-labelledby="mempelai-heading" tabindex="-1">
   <div class="section-inner couple-inner">
     <div class="crest-wrap" data-reveal="up">
-      <img
-        src="/plates/balinese-crest.png"
-        alt="Lambang ukiran Bali Maria & Chris"
-        width="561"
-        height="423"
-        class="balinese-crest"
-        loading="lazy"
-        decoding="async"
-      />
+      <picture>
+        <source type="image/avif" srcset="/plates/balinese-crest.avif" />
+        <source type="image/webp" srcset="/plates/balinese-crest.webp" />
+        <img
+          src="/plates/balinese-crest.webp"
+          alt="Lambang ukiran Bali Maria & Chris"
+          width="561"
+          height="423"
+          class="balinese-crest"
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
     </div>
 
     <h2 id="mempelai-heading" class="sr-only">Mempelai &amp; Keluarga Besar</h2>
@@ -43,16 +47,20 @@ import coupleSeated from '../assets/photos/couple-seated.png';
               type="button"
               class="portrait-trigger"
               data-lightbox-trigger
+              data-portrait-index="1"
               data-lightbox-caption={WEDDING.portraits[1].alt}
               aria-label="Perbesar potret duduk Maria dan Chris"
             >
-              <Image
+              <Picture
                 src={coupleSeated}
+                formats={['avif', 'webp']}
+                fallbackFormat="webp"
                 alt={WEDDING.portraits[1].alt}
                 widths={[480, 760, 1024]}
                 sizes="(min-width: 960px) 420px, 86vw"
                 class="portrait-img"
                 loading="lazy"
+                decoding="async"
               />
             </button>
           </div>
@@ -60,9 +68,9 @@ import coupleSeated from '../assets/photos/couple-seated.png';
       </figure>
 
       <div class="couple-names-col">
-        <article class="person-block" data-reveal="up">
-          <h3 class="person-name">{WEDDING.bride.fullName}</h3>
-          <p class="person-lineage">
+        <article class="person-block">
+          <h3 class="person-name" data-reveal="mask">{WEDDING.bride.fullName}</h3>
+          <p class="person-lineage" data-reveal="up">
             {WEDDING.bride.lineageLabel}<br />
             <strong>{WEDDING.bride.father}</strong><br />
             &amp; <strong>{WEDDING.bride.mother}</strong>
@@ -75,9 +83,9 @@ import coupleSeated from '../assets/photos/couple-seated.png';
           <span class="amp-line" data-reveal="rule" data-reveal-origin="center"></span>
         </div>
 
-        <article class="person-block" data-reveal="up">
-          <h3 class="person-name">{WEDDING.groom.fullName}</h3>
-          <p class="person-lineage">
+        <article class="person-block">
+          <h3 class="person-name" data-reveal="mask">{WEDDING.groom.fullName}</h3>
+          <p class="person-lineage" data-reveal="up">
             {WEDDING.groom.lineageLabel}<br />
             <strong>{WEDDING.groom.father}</strong><br />
             &amp; <strong>{WEDDING.groom.mother}</strong>
@@ -90,7 +98,7 @@ import coupleSeated from '../assets/photos/couple-seated.png';
 
 <style>
   .couple-section {
-    padding-block: clamp(56px, 9vw, 96px);
+    padding-block: var(--space-3xl);
     border-top: 1px solid var(--hairline-gold);
   }
 
@@ -115,7 +123,7 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     margin: 0 0 clamp(32px, 5vw, 52px);
     max-width: 56ch;
     font-family: var(--font-body);
-    font-size: clamp(1rem, 0.85rem + 0.65vw, 1.15rem);
+    font-size: var(--type-body);
     line-height: 1.75;
     color: var(--ink-champagne);
     text-wrap: pretty;
@@ -184,6 +192,11 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     cursor: zoom-in;
   }
 
+  .portrait-trigger :global(picture) {
+    display: block;
+    width: 100%;
+  }
+
   .portrait-trigger:focus-visible {
     outline: 2px solid var(--gold-bright);
     outline-offset: -3px;
@@ -198,8 +211,10 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     transition: transform 620ms var(--ease-gate);
   }
 
-  .portrait-trigger:hover .portrait-img {
-    transform: translateY(var(--drift-y, 0px)) scale(1.065);
+  @media (hover: hover) and (pointer: fine) {
+    .portrait-trigger:hover .portrait-img {
+      transform: translateY(var(--drift-y, 0px)) scale(1.065);
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

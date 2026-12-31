@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { WEDDING } from '../data/wedding';
 import coupleStanding from '../assets/photos/couple-standing.png';
 ---
@@ -14,29 +14,37 @@ import coupleStanding from '../assets/photos/couple-standing.png';
             type="button"
             class="arch-photo-btn"
             data-lightbox-trigger
+            data-portrait-index="0"
             data-lightbox-caption={WEDDING.portraits[0].alt}
             aria-label="Perbesar potret Maria dan Chris"
           >
-            <Image
+            <Picture
               src={coupleStanding}
+              formats={['avif', 'webp']}
+              fallbackFormat="webp"
               alt={WEDDING.portraits[0].alt}
               widths={[420, 680, 960]}
               sizes="(min-width: 960px) 440px, 82vw"
               class="arch-photo"
               loading="eager"
+              decoding="async"
             />
           </button>
         </div>
-        <img
-          src="/plates/ukiran-arch.png"
-          alt=""
-          width="748"
-          height="995"
-          class="arch-frame"
-          aria-hidden="true"
-          loading="eager"
-          decoding="async"
-        />
+        <picture class="arch-frame-picture" aria-hidden="true">
+          <source type="image/avif" srcset="/plates/ukiran-arch.avif" />
+          <source type="image/webp" srcset="/plates/ukiran-arch.webp" />
+          <img
+            src="/plates/ukiran-arch.webp"
+            alt=""
+            width="748"
+            height="995"
+            class="arch-frame"
+            loading="eager"
+            decoding="async"
+            fetchpriority="low"
+          />
+        </picture>
       </div>
 
       <!-- Towering overlapping display date numerals (line-mask revealed after gate opens) -->
@@ -116,12 +124,14 @@ import coupleStanding from '../assets/photos/couple-standing.png';
 <style>
   .opening-spread {
     position: relative;
-    min-height: 100dvh;
+    min-height: 100svh;
     display: flex;
     align-items: center;
-    background:
-      radial-gradient(circle at 72% 24%, rgba(92, 24, 34, 0.55), transparent 52%),
-      var(--bg-oxblood);
+    background-color: var(--bg-oxblood);
+    background-image:
+      var(--velvet-grain),
+      radial-gradient(circle at 72% 24%, rgba(92, 24, 34, 0.55), transparent 52%);
+    background-repeat: repeat, no-repeat;
     padding: 24px clamp(14px, 4vw, 56px) 44px;
     overflow: hidden;
   }
@@ -184,6 +194,12 @@ import coupleStanding from '../assets/photos/couple-standing.png';
     border-radius: inherit;
   }
 
+  .arch-photo-btn :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
   .arch-photo-btn:focus-visible {
     outline: 2px solid var(--gold-bright);
     outline-offset: -4px;
@@ -198,13 +214,16 @@ import coupleStanding from '../assets/photos/couple-standing.png';
     transition: transform 620ms var(--ease-gate);
   }
 
-  .arch-photo-btn:hover .arch-photo {
-    transform: scale(1.045);
+  .arch-frame-picture {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
 
   .arch-frame {
-    position: absolute;
-    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: fill;
@@ -262,7 +281,7 @@ import coupleStanding from '../assets/photos/couple-standing.png';
     margin: 0;
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(2.15rem, 1rem + 5.4vw, 4.9rem);
+    font-size: var(--type-h1);
     line-height: 1.04;
     letter-spacing: -0.025em;
     color: var(--gold-bright);
@@ -333,7 +352,7 @@ import coupleStanding from '../assets/photos/couple-standing.png';
 
   .cd-label {
     font-family: var(--font-ui);
-    font-size: 0.72rem;
+    font-size: var(--type-caption);
     letter-spacing: 0.08em;
     color: var(--ink-muted-dark);
     margin-top: 3px;
@@ -364,6 +383,7 @@ import coupleStanding from '../assets/photos/couple-standing.png';
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    min-height: 48px;
     padding: 11px 12px;
     border: 1px solid var(--hairline-gold);
     border-radius: 2px;
@@ -375,9 +395,9 @@ import coupleStanding from '../assets/photos/couple-standing.png';
       background-color 220ms var(--ease-ui);
   }
 
-  .venue-jump:hover {
+  .venue-jump:focus-visible {
     border-color: var(--gold-bright);
-    background: rgba(212, 174, 94, 0.12);
+    background: var(--gold-wash-soft);
   }
 
   .venue-jump-text {
@@ -389,7 +409,7 @@ import coupleStanding from '../assets/photos/couple-standing.png';
 
   .venue-jump-name {
     font-family: var(--font-ui);
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     font-weight: 500;
     line-height: 1.3;
     color: var(--ink-ivory);
@@ -407,16 +427,26 @@ import coupleStanding from '../assets/photos/couple-standing.png';
     color: var(--gold-foil);
   }
 
+  @media (hover: hover) and (pointer: fine) {
+    .arch-photo-btn:hover .arch-photo {
+      transform: scale(1.045);
+    }
+    .venue-jump:hover {
+      border-color: var(--gold-bright);
+      background: var(--gold-wash-soft);
+    }
+    :global(html.motion-ready) .opening-spread.is-revealed .arch-photo-btn:hover .arch-photo {
+      transform: scale(1.045);
+      transition-duration: 540ms;
+    }
+  }
+
   /* Ceremonial post-gate staggered entrance (only when motion-ready) */
   :global(html.motion-ready) .opening-spread:not(.is-revealed) .arch-photo {
     transform: scale(1.06);
   }
   :global(html.motion-ready) .opening-spread .arch-photo {
     transition: transform 880ms var(--ease-gate);
-  }
-  :global(html.motion-ready) .opening-spread.is-revealed .arch-photo-btn:hover .arch-photo {
-    transform: scale(1.045);
-    transition-duration: 540ms;
   }
 
   :global(html.motion-ready) .opening-spread:not(.is-revealed) .date-part {
@@ -457,6 +487,33 @@ import coupleStanding from '../assets/photos/couple-standing.png';
     transition-delay: 260ms;
   }
 
+  @media (min-width: 640px) and (max-width: 959px) {
+    .arch-stage {
+      justify-content: center;
+    }
+    .arch-wrap {
+      width: min(74%, 360px);
+    }
+    .date-stack {
+      left: clamp(16px, 6vw, 64px);
+      bottom: 20px;
+    }
+    .opening-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .opening-actions .btn-gold,
+    .opening-actions .btn-outline-gold {
+      width: auto;
+      flex: 0 0 auto;
+    }
+    .venue-jumps {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+  }
+
   @media (min-width: 960px) {
     .opening-spread {
       padding-block: 56px;
@@ -482,9 +539,9 @@ import coupleStanding from '../assets/photos/couple-standing.png';
     }
 
     .date-stack {
-      left: -34px;
+      left: -52px;
       bottom: 24px;
-      font-size: clamp(3.8rem, 1.8rem + 3.4vw, 5.4rem);
+      font-size: var(--type-display);
     }
 
     .opening-actions {
