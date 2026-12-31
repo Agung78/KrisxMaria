@@ -5,6 +5,31 @@
 @import '@fontsource-variable/hanken-grotesk';
 @import './tokens.css';
 
+/* Registered custom properties for smooth CSS interpolation */
+@property --drift-y {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root {
+  color-scheme: dark;
+  accent-color: var(--gold-foil);
+  interpolate-size: allow-keywords;
+}
+
 *,
 *::before,
 *::after {
@@ -15,6 +40,7 @@ html {
   scroll-behavior: smooth;
   background-color: var(--bg-oxblood);
   color: var(--ink-champagne);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-size-adjust: 100%;
@@ -27,9 +53,14 @@ body {
   background-color: var(--bg-oxblood);
   color: var(--ink-champagne);
   font-family: var(--font-body);
-  font-size: 16px;
   line-height: 1.65;
   caret-color: var(--gold-foil);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 body.gate-locked {
@@ -67,18 +98,21 @@ select {
   outline-offset: 3px;
 }
 
-/* Custom subtle scrollbars */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: var(--bg-oxblood-deep);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--gold-deep);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--gold-foil);
+/* Legacy WebKit scrollbar fallback when scrollbar-color is unsupported */
+@supports not (scrollbar-color: auto) {
+  html::-webkit-scrollbar,
+  .wishes-list::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  html::-webkit-scrollbar-track,
+  .wishes-list::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  html::-webkit-scrollbar-thumb,
+  .wishes-list::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+  }
 }
 
 /* Skip link for keyboard navigation */
@@ -439,16 +473,157 @@ html.motion-ready [data-reveal].is-in {
 }
 
 /* Utility screen-reader only */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
+.sr-only:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Portrait Lightbox top-layer animation & scroll containment (unscoped for @starting-style) */
+.portrait-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 240ms;
+  transition-timing-function: var(--ease-gate);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-dialog {
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+.portrait-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.portrait-dialog::backdrop {
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  overscroll-behavior: contain;
+  background: rgba(16, 4, 6, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition-property: opacity, display, overlay;
+  transition-duration: 240ms;
+  transition-timing-function: var(--ease-ui);
+  transition-behavior: allow-discrete;
+}
+
+:is(.portrait-dialog[open]):where(:not([data-closing])) {
+  opacity: 1;
+}
+
+@starting-style {
+  :is(.portrait-dialog[open]):where(:not([data-closing])) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.portrait-dialog[open]):where(:not([data-closing])) {
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    :is(.portrait-dialog[open]):where(:not([data-closing])) {
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+}
+
+:is(.portrait-dialog[open]):where(:not([data-closing]))::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  :is(.portrait-dialog[open]):where(:not([data-closing]))::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Branded customizable <select> progressive enhancement */
+@supports (appearance: base-select) {
+  .field-select,
+  .field-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .field-select {
+    padding-right: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .select-wrap .select-chevron {
+    display: none;
+  }
+
+  .field-select::picker-icon {
+    color: var(--gold-foil);
+    transition: rotate 180ms var(--ease-ui);
+  }
+
+  .field-select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  .field-select::picker(select) {
+    margin-block-start: 6px;
+    padding: 6px;
+    border: 1px solid var(--hairline-gold-strong);
+    border-radius: 2px;
+    background: var(--bg-oxblood-deep);
+    color: var(--ink-ivory);
+    box-shadow: 0 18px 40px rgba(6, 1, 2, 0.72);
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 180ms;
+    transition-timing-function: var(--ease-ui);
+    transition-behavior: allow-discrete;
+  }
+
+  .field-select::picker(select):popover-open {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .field-select::picker(select):popover-open {
+      opacity: 0;
+    }
+  }
+
+  .field-select option {
+    padding: 9px 12px;
+    border-radius: 2px;
+    color: var(--ink-champagne);
+    font-family: var(--font-ui);
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+
+  .field-select option:hover,
+  .field-select option:focus-visible {
+    background: rgba(212, 174, 94, 0.16);
+    color: var(--ink-ivory);
+  }
+
+  .field-select option:checked {
+    background: rgba(212, 174, 94, 0.24);
+    color: var(--gold-bright);
+  }
+
+  .field-select option::checkmark {
+    color: var(--gold-bright);
+  }
 }
 
 /* Respect reduced motion globally: preserve crisp opacity/color feedback, remove travel */
@@ -462,6 +637,16 @@ html.motion-ready [data-reveal].is-in {
   }
   .btn-gold::after {
     display: none !important;
+  }
+  .portrait-dialog,
+  .portrait-dialog::backdrop {
+    transform: none !important;
+    transition-duration: 120ms;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
   *,
   *::before,

@@ -1,7 +1,7 @@
 ---
 ---
 
-<section id="rsvp" class="rsvp-section" aria-labelledby="rsvp-heading">
+<section id="rsvp" class="rsvp-section" aria-labelledby="rsvp-heading" tabindex="-1">
   <div class="section-inner rsvp-grid">
     <!-- Engraved RSVP & Ucapan form -->
     <div class="rsvp-form-col">
@@ -44,7 +44,17 @@
             placeholder="Contoh: Bapak Budi &amp; Ibu Sari"
             class="field-input"
             autocomplete="name"
+            aria-invalid="false"
+            data-error="rsvp-name-error"
           />
+          <p id="rsvp-name-error" class="field-error">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 8v4"></path>
+              <path d="M12 16h.01"></path>
+            </svg>
+            <span>Mohon isi nama lengkap Anda (1–120 karakter).</span>
+          </p>
         </div>
 
         <fieldset class="field-group field-fieldset">
@@ -104,7 +114,7 @@
         <div class="field-group">
           <div class="label-row">
             <label for="rsvp-message" class="field-label">Ucapan &amp; Doa Restu</label>
-            <span id="rsvp-char-count" class="char-count" aria-live="polite">0 / 500</span>
+            <span id="rsvp-char-count" class="char-count">0 / 500</span>
           </div>
           <textarea
             id="rsvp-message"
@@ -141,19 +151,19 @@
         </div>
 
         <div id="wishes-filter" class="wishes-filter" role="tablist" aria-label="Filter ucapan" hidden>
-          <button type="button" role="tab" class="filter-tab is-active" data-wish-filter="all" aria-selected="true">
+          <button type="button" role="tab" id="tab-all" class="filter-tab is-active" data-wish-filter="all" aria-selected="true" tabindex="0">
             Semua
           </button>
-          <button type="button" role="tab" class="filter-tab" data-wish-filter="hadir" aria-selected="false">
+          <button type="button" role="tab" id="tab-hadir" class="filter-tab" data-wish-filter="hadir" aria-selected="false" tabindex="-1">
             Hadir
           </button>
-          <button type="button" role="tab" class="filter-tab" data-wish-filter="with_message" aria-selected="false">
+          <button type="button" role="tab" id="tab-wishes" class="filter-tab" data-wish-filter="with_message" aria-selected="false" tabindex="-1">
             Berucapan
           </button>
         </div>
       </div>
 
-      <div id="wishes-list" class="wishes-list" aria-busy="true">
+      <div id="wishes-list" class="wishes-list" role="tabpanel" aria-labelledby="tab-all" tabindex="0" aria-busy="true">
         <div class="wish-skeleton" aria-hidden="true">
           <span class="skel-line skel-line--title"></span>
           <span class="skel-line skel-line--body"></span>
@@ -178,6 +188,8 @@
       transparent 52%
     );
     padding-block: clamp(56px, 8vw, 96px);
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 780px;
   }
 
   .rsvp-grid {
@@ -191,7 +203,7 @@
     margin: 0 0 10px;
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(2rem, 7vw, 2.9rem);
+    font-size: clamp(2rem, 1.1rem + 3.4vw, 2.9rem);
     line-height: 1.08;
     letter-spacing: -0.02em;
     color: var(--gold-bright);
@@ -204,6 +216,7 @@
     font-family: var(--font-body);
     font-size: 1rem;
     color: var(--ink-muted-dark);
+    text-wrap: pretty;
   }
 
   .rsvp-form {
@@ -303,6 +316,34 @@
     background: rgba(24, 5, 9, 0.92);
   }
 
+  .field-input:is(:user-invalid, .user-invalid-fallback) {
+    border-color: #e07b68;
+    background: rgba(74, 20, 24, 0.65);
+  }
+
+  .field-input:is(:user-valid, .user-valid-fallback) {
+    border-color: var(--hairline-gold-strong);
+  }
+
+  .field-error {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    margin: 2px 0 0;
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: #ffb8a8;
+  }
+
+  .field-error svg {
+    flex-shrink: 0;
+  }
+
+  .field-input:is(:user-invalid, .user-invalid-fallback) + .field-error {
+    display: flex;
+  }
+
   .select-wrap {
     position: relative;
   }
@@ -324,6 +365,11 @@
   }
 
   .field-textarea {
+    width: 100%;
+    height: auto;
+    field-sizing: content;
+    min-block-size: 6.5lh;
+    max-block-size: 16lh;
     resize: vertical;
     min-height: 108px;
     line-height: 1.55;
@@ -475,7 +521,7 @@
     margin: 0;
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(1.55rem, 5vw, 2rem);
+    font-size: clamp(1.55rem, 1rem + 2.2vw, 2rem);
     color: var(--ink-ivory);
   }
 
@@ -502,16 +548,45 @@
   }
 
   .wishes-filter {
+    position: relative;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
     gap: 6px;
+    padding-bottom: 4px;
   }
 
   .wishes-filter[hidden] {
     display: none;
   }
 
+  .wishes-filter::after {
+    content: '';
+    position: absolute;
+    position-anchor: --active-wish-tab;
+    inset-block-start: calc(anchor(self-end) - 2px);
+    inset-inline-start: anchor(self-start);
+    inset-inline-end: anchor(self-end);
+    block-size: 2px;
+    background: var(--gold-bright);
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wishes-filter::after {
+      transition: inset 200ms var(--ease-ui);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .wishes-filter::after {
+      background: CanvasText;
+    }
+  }
+
   .filter-tab {
+    position: relative;
+    flex: none;
     min-height: 36px;
     padding: 5px 12px;
     border: 1px solid var(--hairline-gold);
@@ -522,6 +597,7 @@
     font-size: 0.78rem;
     font-weight: 500;
     letter-spacing: 0.03em;
+    white-space: nowrap;
     cursor: pointer;
     transition:
       background-color 180ms var(--ease-ui),
@@ -534,25 +610,66 @@
     color: var(--ink-ivory);
   }
 
-  .filter-tab.is-active {
+  .filter-tab[aria-selected='true'] {
+    anchor-name: --active-wish-tab;
     background: rgba(212, 174, 94, 0.16);
     border-color: var(--gold-bright);
     color: var(--gold-bright);
-    font-weight: 600;
+  }
+
+  @supports not (position-anchor: --active-wish-tab) {
+    .wishes-filter::after {
+      content: none;
+    }
+
+    .filter-tab[aria-selected='true'] {
+      border-block-end: 2px solid var(--gold-bright);
+    }
   }
 
   .wishes-list {
+    --fade-size: 2.25rem;
     max-height: 540px;
     overflow-y: auto;
     padding-right: 6px;
+    scroll-padding-block: var(--fade-size);
     display: flex;
     flex-direction: column;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to bottom, black, transparent) 0 0 / 100% var(--fade-start) no-repeat no-clip,
+      linear-gradient(to bottom, transparent, black) 0 100% / 100% var(--fade-end) no-repeat no-clip;
+    transition:
+      --fade-start 200ms var(--ease-ui),
+      --fade-end 200ms var(--ease-ui);
   }
 
-  .wishes-list.has-overflow {
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18px, #000 calc(100% - 26px), transparent 100%);
-    mask-image: linear-gradient(180deg, transparent 0%, #000 18px, #000 calc(100% - 26px), transparent 100%);
-    padding-block: 10px 18px;
+  .wishes-list.more-start {
+    --fade-start: var(--fade-size);
+  }
+
+  .wishes-list.more-end {
+    --fade-end: var(--fade-size);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @keyframes wishes-reveal-fade-start {
+      to {
+        --fade-start: var(--fade-size);
+      }
+    }
+    @keyframes wishes-hide-fade-end {
+      from {
+        --fade-end: var(--fade-size);
+      }
+    }
+    .wishes-list {
+      animation:
+        wishes-reveal-fade-start linear both,
+        wishes-hide-fade-end linear both;
+      animation-timeline: scroll(self block);
+      animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+    }
   }
 
   .wishes-empty-wrap {
@@ -683,6 +800,7 @@
     color: var(--ink-champagne);
     white-space: pre-wrap;
     word-break: break-word;
+    text-wrap: pretty;
   }
 
   :global(.wish-time) {

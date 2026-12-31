@@ -48,6 +48,8 @@ import { WEDDING } from '../data/wedding';
     padding-block: clamp(56px, 8vw, 92px);
     border-top: 1px solid var(--hairline-gold-strong);
     text-align: center;
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 520px;
   }
 
   .closing-inner {
@@ -60,7 +62,7 @@ import { WEDDING } from '../data/wedding';
     margin: 0 0 18px;
     max-width: 56ch;
     font-family: var(--font-body);
-    font-size: clamp(0.98rem, 3.4vw, 1.1rem);
+    font-size: clamp(0.98rem, 0.85rem + 0.5vw, 1.1rem);
     line-height: 1.75;
     color: var(--ink-champagne);
     text-wrap: pretty;
@@ -118,7 +120,7 @@ import { WEDDING } from '../data/wedding';
 
   .closing-monogram {
     font-family: var(--font-display);
-    font-size: clamp(2rem, 6.5vw, 2.8rem);
+    font-size: clamp(2rem, 1.15rem + 3vw, 2.8rem);
     color: var(--gold-bright);
     line-height: 1.05;
   }

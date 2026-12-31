@@ -39,6 +39,10 @@
   );
   --shadow-plate: 0 20px 48px rgba(8, 2, 4, 0.62);
 
+  /* Scrollbars (>=3:1 thumb contrast against track) */
+  --scrollbar-thumb: var(--gold-foil);
+  --scrollbar-track: var(--bg-oxblood-deep);
+
   /* Motion */
   --dur-fast: 140ms;
   --dur-state: 220ms;
@@ -47,6 +51,13 @@
   --ease-gate: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-control: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --scrollbar-thumb: #f8f1e4;
+    --scrollbar-track: #000000;
+  }
 }
 
 @media (min-width: 960px) {

@@ -4,7 +4,7 @@ import { WEDDING } from '../data/wedding';
 import coupleStanding from '../assets/photos/couple-standing.png';
 ---
 
-<section id="sampul-dalam" class="opening-spread" aria-label="Pembuka undangan">
+<section id="sampul-dalam" class="opening-spread" aria-label="Pembuka undangan" tabindex="-1">
   <div class="opening-grid">
     <!-- Dramatic carved Balinese ukiran arch framing studio portrait -->
     <div class="arch-stage">
@@ -30,6 +30,8 @@ import coupleStanding from '../assets/photos/couple-standing.png';
         <img
           src="/plates/ukiran-arch.png"
           alt=""
+          width="748"
+          height="995"
           class="arch-frame"
           aria-hidden="true"
           loading="eager"
@@ -53,9 +55,9 @@ import coupleStanding from '../assets/photos/couple-standing.png';
 
     <!-- Typography, live countdown & quick venue jump controls -->
     <div class="opening-copy">
-      <h2 class="couple-display hero-seq hero-seq--1">
+      <h1 class="couple-display hero-seq hero-seq--1">
         Maria <em class="amp-italic">&amp;</em> Chris
-      </h2>
+      </h1>
       <p class="couple-sub hero-seq hero-seq--2">
         {WEDDING.locationShort} — {WEDDING.dateDisplay}
       </p>
@@ -64,7 +66,6 @@ import coupleStanding from '../assets/photos/couple-standing.png';
         id="countdown"
         class="countdown-strip hero-seq hero-seq--3"
         data-target={WEDDING.countdownTargetIso}
-        aria-live="polite"
       >
         <div class="cd-unit">
           <span class="cd-num" data-cd="days">--</span>
@@ -220,7 +221,7 @@ import coupleStanding from '../assets/photos/couple-standing.png';
     flex-direction: column;
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(2.45rem, 11vw, 4.4rem);
+    font-size: clamp(2.45rem, 1.3rem + 5.6vw, 4.4rem);
     line-height: 0.9;
     letter-spacing: -0.025em;
     color: var(--ink-ivory);
@@ -261,7 +262,7 @@ import coupleStanding from '../assets/photos/couple-standing.png';
     margin: 0;
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(2.15rem, 9.8vw, 4.9rem);
+    font-size: clamp(2.15rem, 1rem + 5.4vw, 4.9rem);
     line-height: 1.04;
     letter-spacing: -0.025em;
     color: var(--gold-bright);
@@ -271,7 +272,7 @@ import coupleStanding from '../assets/photos/couple-standing.png';
   .couple-sub {
     margin: 8px 0 18px;
     font-family: var(--font-ui);
-    font-size: clamp(0.86rem, 3.4vw, 1.04rem);
+    font-size: clamp(0.86rem, 0.72rem + 0.6vw, 1.04rem);
     font-weight: 400;
     letter-spacing: 0.015em;
     color: var(--ink-champagne);
@@ -316,7 +317,7 @@ import coupleStanding from '../assets/photos/couple-standing.png';
   .cd-num {
     display: inline-block;
     font-family: var(--font-display);
-    font-size: clamp(1.48rem, 5vw, 2rem);
+    font-size: clamp(1.48rem, 1rem + 2vw, 2rem);
     line-height: 1.05;
     color: var(--ink-ivory);
     font-variant-numeric: tabular-nums;
@@ -483,7 +484,7 @@ import coupleStanding from '../assets/photos/couple-standing.png';
     .date-stack {
       left: -34px;
       bottom: 24px;
-      font-size: clamp(3.8rem, 6.2vw, 5.4rem);
+      font-size: clamp(3.8rem, 1.8rem + 3.4vw, 5.4rem);
     }
 
     .opening-actions {

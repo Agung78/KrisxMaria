@@ -15,7 +15,7 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
 
   <SongketRail />
 
-  <main class="invite-main">
+  <main id="invite-main" class="invite-main" inert>
     <OpeningSpread />
     <CoupleSection />
     <EventsSection />
@@ -49,11 +49,15 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
 
   // 2. Signature Candi Bentar 3D gate-fold open / replay + ceremonial opening stagger
   const gate = document.getElementById('sampul');
+  const songketRail = document.getElementById('songket-rail') as (HTMLElement & { inert: boolean }) | null;
+  const inviteMain = document.getElementById('invite-main') as (HTMLElement & { inert: boolean }) | null;
   const openBtn = document.getElementById('open-gate-btn');
   const replayBtn = document.getElementById('replay-gate-btn');
   const openingSpread = document.getElementById('sampul-dalam');
+  const skipLink = document.querySelector<HTMLAnchorElement>('.skip-link');
 
   let revealTimer: number | undefined;
+  let syncScrollSpyAria: (() => void) | null = null;
 
   function revealOpening(immediate = false) {
     if (!openingSpread) return;
@@ -75,11 +79,14 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
     gate.classList.add('is-open');
     document.body.classList.remove('gate-locked');
     gate.setAttribute('aria-hidden', 'true');
+    gate.inert = true;
+    if (songketRail) songketRail.inert = false;
+    if (inviteMain) inviteMain.inert = false;
     revealOpening(immediate);
     if (openingSpread) {
-      openingSpread.setAttribute('tabindex', '-1');
       openingSpread.focus({ preventScroll: true });
     }
+    syncScrollSpyAria?.();
   }
 
   function closeGate() {
@@ -87,6 +94,9 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
     window.scrollTo({ top: 0, behavior: 'auto' });
     gate.classList.remove('is-open');
     gate.removeAttribute('aria-hidden');
+    gate.inert = false;
+    if (songketRail) songketRail.inert = true;
+    if (inviteMain) inviteMain.inert = true;
     document.body.classList.add('gate-locked');
     if (openingSpread && !prefersReducedMotion) {
       openingSpread.classList.remove('is-revealed');
@@ -96,6 +106,11 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
 
   openBtn?.addEventListener('click', () => openGate(false));
   replayBtn?.addEventListener('click', closeGate);
+  skipLink?.addEventListener('click', () => {
+    if (document.body.classList.contains('gate-locked')) {
+      openGate(true);
+    }
+  });
 
   // Allow jumping straight inside if user navigated directly with a section hash
   if (window.location.hash && window.location.hash !== '#sampul') {
@@ -133,42 +148,62 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
     syncScrollProgress();
   }
 
-  // 4. Persistent woven Songket spine active chapter tracking
+  // 4. Persistent woven Songket spine active chapter tracking (native CSS scrollspy + IO fallback)
   const railLinks = Array.from(
     document.querySelectorAll<HTMLAnchorElement>('[data-rail-link]'),
   );
-  const sections = railLinks
-    .map((link) => {
-      const id = link.dataset.railLink;
-      return id ? document.getElementById(id) : null;
-    })
-    .filter((el): el is HTMLElement => Boolean(el));
+  const supportsScrollTargetGroup = CSS.supports('scroll-target-group: auto');
 
-  if ('IntersectionObserver' in window && sections.length > 0) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length === 0) return;
-        const activeId = visible[0].target.id;
-        for (const link of railLinks) {
-          const isMatch = link.dataset.railLink === activeId;
-          link.classList.toggle('is-active', isMatch);
-          if (isMatch) {
-            link.setAttribute('aria-current', 'true');
-          } else {
-            link.removeAttribute('aria-current');
-          }
+  if (supportsScrollTargetGroup) {
+    // Let native :target-current be the sole visual driver
+    for (const link of railLinks) link.classList.remove('is-active');
+
+    syncScrollSpyAria = () => {
+      const currentLink = document.querySelector<HTMLAnchorElement>('.rail-nav a:target-current');
+      for (const link of railLinks) {
+        if (link === currentLink) {
+          link.setAttribute('aria-current', 'true');
+        } else {
+          link.removeAttribute('aria-current');
         }
-      },
-      {
-        rootMargin: '-28% 0px -48% 0px',
-        threshold: [0.1, 0.35, 0.65],
-      },
-    );
+      }
+    };
+    syncScrollSpyAria();
+    document.addEventListener('scrollend', syncScrollSpyAria);
+  } else {
+    const sections = railLinks
+      .map((link) => {
+        const id = link.dataset.railLink;
+        return id ? document.getElementById(id) : null;
+      })
+      .filter((el): el is HTMLElement => Boolean(el));
 
-    for (const sec of sections) observer.observe(sec);
+    if ('IntersectionObserver' in window && sections.length > 0) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          if (visible.length === 0) return;
+          const activeId = visible[0].target.id;
+          for (const link of railLinks) {
+            const isMatch = link.dataset.railLink === activeId;
+            link.classList.toggle('is-active', isMatch);
+            if (isMatch) {
+              link.setAttribute('aria-current', 'true');
+            } else {
+              link.removeAttribute('aria-current');
+            }
+          }
+        },
+        {
+          rootMargin: '-28% 0px -48% 0px',
+          threshold: [0.1, 0.35, 0.65],
+        },
+      );
+
+      for (const sec of sections) observer.observe(sec);
+    }
   }
 
   // 5. Quiet editorial reveal observer (never traps content invisible)
@@ -252,75 +287,154 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
   updateCountdown();
   window.setInterval(updateCountdown, 1000);
 
-  // 7. Copy Venue Address buttons (Clipboard API + safe fallback, honest error state)
-  async function copyText(value: string): Promise<boolean> {
-    if (navigator.clipboard && window.isSecureContext) {
-      try {
-        await navigator.clipboard.writeText(value);
-        return true;
-      } catch {
-        // Fall through to execCommand fallback
-      }
-    }
+  // 7. Declarative Copy Venue Address (Invoker Commands + single-path fallback)
+  interface CommandEventLike extends Event {
+    readonly command: string;
+    readonly source: Element | null;
+  }
+
+  function legacyCopy(text: string): boolean {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const field = Object.assign(document.createElement('textarea'), { value: text });
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+    document.body.append(field);
+    field.select();
     try {
-      const ta = document.createElement('textarea');
-      ta.value = value;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.top = '-9999px';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      const ok = document.execCommand('copy');
-      ta.remove();
-      return ok;
+      return document.execCommand('copy');
     } catch {
       return false;
+    } finally {
+      field.remove();
+      previousFocus?.focus({ preventScroll: true });
     }
   }
 
-  document.querySelectorAll<HTMLButtonElement>('[data-copy-address]').forEach((btn) => {
-    let resetTimer: number | undefined;
-    btn.addEventListener('click', async () => {
-      const addr = btn.dataset.copyAddress || '';
-      const defaultLabel = btn.dataset.copyLabel || 'Salin Alamat';
-      const labelEl = btn.querySelector<HTMLElement>('.copy-addr-text');
-      const statusEl = btn.nextElementSibling as HTMLElement | null;
+  const copyTimers = new WeakMap<HTMLButtonElement, number>();
+  let lastCopyAnnouncement = '';
 
-      if (!addr) return;
-      const ok = await copyText(addr);
+  function reportCopy(button: HTMLButtonElement, ok: boolean) {
+    const defaultLabel = button.dataset.copyLabel || 'Salin Alamat';
+    const labelEl = button.querySelector<HTMLElement>('.copy-addr-text');
+    const statusEl = button.nextElementSibling as HTMLElement | null;
 
-      if (resetTimer) window.clearTimeout(resetTimer);
-      if (ok) {
-        btn.classList.add('is-copied');
-        if (labelEl) labelEl.textContent = 'Tersalin';
-        if (statusEl && statusEl.hasAttribute('data-copy-status')) {
-          statusEl.textContent = 'Alamat disalin ke papan klip.';
-        }
-      } else {
-        btn.classList.remove('is-copied');
-        if (labelEl) labelEl.textContent = 'Gagal menyalin';
-        if (statusEl && statusEl.hasAttribute('data-copy-status')) {
-          statusEl.textContent = 'Tidak dapat menyalin alamat secara otomatis.';
-        }
-      }
+    const prevTimer = copyTimers.get(button);
+    if (prevTimer) window.clearTimeout(prevTimer);
 
-      resetTimer = window.setTimeout(() => {
-        btn.classList.remove('is-copied');
+    button.removeAttribute('data-copied');
+    button.removeAttribute('data-failed');
+    button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+    if (labelEl) labelEl.textContent = ok ? 'Tersalin' : 'Gagal menyalin';
+
+    let announcement = ok
+      ? 'Alamat disalin ke papan klip.'
+      : 'Tidak dapat menyalin alamat secara otomatis.';
+    if (announcement === lastCopyAnnouncement) {
+      announcement += '\u00A0';
+    }
+    lastCopyAnnouncement = announcement;
+
+    if (statusEl && statusEl.hasAttribute('data-copy-status')) {
+      statusEl.textContent = '';
+      requestAnimationFrame(() => {
+        statusEl.textContent = announcement;
+      });
+    }
+
+    copyTimers.set(
+      button,
+      window.setTimeout(() => {
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
         if (labelEl) labelEl.textContent = defaultLabel;
         if (statusEl && statusEl.hasAttribute('data-copy-status')) {
           statusEl.textContent = '';
         }
-      }, 2200);
-    });
-  });
+      }, 2200),
+    );
+  }
 
-  // 8. Native Portrait Lightbox dialog
+  async function copyFromTarget(button: HTMLButtonElement, target: HTMLElement) {
+    const text = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
+      ? target.value
+      : target.innerText.trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      reportCopy(button, true);
+    } catch {
+      reportCopy(button, legacyCopy(text));
+    }
+  }
+
+  if ('CommandEvent' in window) {
+    document.addEventListener(
+      'command',
+      (ev) => {
+        const commandEvent = ev as CommandEventLike;
+        if (commandEvent.command !== '--copy') return;
+        const button = commandEvent.source;
+        const target = commandEvent.target;
+        if (button instanceof HTMLButtonElement && target instanceof HTMLElement) {
+          void copyFromTarget(button, target);
+        }
+      },
+      true,
+    );
+  } else {
+    document.addEventListener('click', (ev) => {
+      if (ev.defaultPrevented) return;
+      const targetEl = ev.target instanceof Element ? ev.target : null;
+      const button = targetEl?.closest<HTMLButtonElement>('button[command="--copy"]');
+      if (!button) return;
+      const targetId = button.getAttribute('commandfor');
+      const target = targetId ? document.getElementById(targetId) : null;
+      if (target) void copyFromTarget(button, target);
+    });
+  }
+
+  // 8. Native Portrait Lightbox dialog (closedby="any", cross-browser top-layer exit)
   const lightbox = document.getElementById('portrait-lightbox') as HTMLDialogElement | null;
   const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
   const lightboxCaption = document.getElementById('lightbox-caption');
   const lightboxClose = document.getElementById('lightbox-close');
-  let lastTrigger: HTMLElement | null = null;
+
+  let supportsDisplayTransition: boolean | undefined;
+  function canTransitionDisplay(): boolean {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+      return false;
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+  }
+
+  function supportsTopLayerExit(): boolean {
+    return window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay();
+  }
+
+  async function closeTopLayer(dialog: HTMLDialogElement) {
+    if (!dialog.open) return;
+    if (!supportsTopLayerExit()) {
+      dialog.setAttribute('data-closing', '');
+      const animations = dialog.getAnimations({ subtree: true });
+      if (animations.length > 0) {
+        await Promise.race([
+          Promise.allSettled(animations.map((a) => a.finished)),
+          new Promise((r) => window.setTimeout(r, 2000)),
+        ]);
+      }
+      if (!dialog.hasAttribute('data-closing')) return;
+      dialog.removeAttribute('data-closing');
+    }
+    dialog.close();
+  }
 
   document.querySelectorAll<HTMLButtonElement>('[data-lightbox-trigger]').forEach((trigger) => {
     trigger.addEventListener('click', () => {
@@ -332,26 +446,39 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
       lightboxImg.src = src;
       lightboxImg.alt = caption;
       if (lightboxCaption) lightboxCaption.textContent = caption;
-      lastTrigger = trigger;
+      lightbox.removeAttribute('data-closing');
       lightbox.showModal();
-      lightboxClose?.focus({ preventScroll: true });
     });
   });
 
   lightboxClose?.addEventListener('click', () => {
-    lightbox?.close();
+    if (lightbox) void closeTopLayer(lightbox);
   });
 
-  lightbox?.addEventListener('click', (ev) => {
-    if (ev.target === lightbox) {
-      lightbox.close();
+  // Route Esc / native close requests through closeTopLayer so Firefox/Safari animate exit
+  lightbox?.addEventListener('cancel', (ev) => {
+    if (!supportsTopLayerExit()) {
+      ev.preventDefault();
+      void closeTopLayer(lightbox);
     }
   });
 
-  lightbox?.addEventListener('close', () => {
-    lastTrigger?.focus({ preventScroll: true });
-    lastTrigger = null;
-  });
+  // Fallback light-dismiss for browsers without <dialog closedby="any">
+  if (lightbox && !('closedBy' in HTMLDialogElement.prototype)) {
+    const isOutside = (e: PointerEvent, dialog: HTMLDialogElement) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    lightbox.addEventListener('pointerdown', (e) => {
+      pressedOutside = isOutside(e, lightbox);
+    });
+    lightbox.addEventListener('pointerup', (e) => {
+      if (pressedOutside && isOutside(e, lightbox)) {
+        void closeTopLayer(lightbox);
+      }
+    });
+  }
 
   // 9. Live RSVP & Ucapan wall (Astro serverless /api/rsvp + Neon Postgres)
   type RsvpEntry = {
@@ -404,22 +531,180 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
     none: '',
   };
 
+  const rtfId =
+    typeof Intl !== 'undefined' && 'RelativeTimeFormat' in Intl
+      ? new Intl.RelativeTimeFormat('id-ID', { numeric: 'auto' })
+      : null;
+
   function formatRelativeId(iso: string): string {
     const t = Date.parse(iso);
     if (Number.isNaN(t)) return '';
     const diffSec = Math.max(0, Math.floor((Date.now() - t) / 1000));
     if (diffSec < 60) return 'Baru saja';
     const diffMin = Math.floor(diffSec / 60);
-    if (diffMin < 60) return `${diffMin} menit lalu`;
+    if (diffMin < 60) {
+      return rtfId ? rtfId.format(-diffMin, 'minute') : `${diffMin} menit lalu`;
+    }
     const diffHr = Math.floor(diffMin / 60);
-    if (diffHr < 24) return `${diffHr} jam lalu`;
+    if (diffHr < 24) {
+      return rtfId ? rtfId.format(-diffHr, 'hour') : `${diffHr} jam lalu`;
+    }
     const diffDay = Math.floor(diffHr / 24);
-    if (diffDay < 30) return `${diffDay} hari lalu`;
+    if (diffDay < 30) {
+      return rtfId ? rtfId.format(-diffDay, 'day') : `${diffDay} hari lalu`;
+    }
     return new Date(t).toLocaleDateString('id-ID', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
     });
+  }
+
+  function createTimeoutSignal(ms: number): AbortSignal | undefined {
+    return typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
+      ? AbortSignal.timeout(ms)
+      : undefined;
+  }
+
+  // Accessible :user-invalid ARIA sync (with WeakMap fallback for older browsers)
+  const formAnnouncer = document.createElement('div');
+  formAnnouncer.setAttribute('aria-live', 'polite');
+  formAnnouncer.className = 'sr-only';
+  document.body.append(formAnnouncer);
+
+  let announceTimer: number | undefined;
+  let announcedField: HTMLElement | null = null;
+  const flaggedInvalid = new WeakSet<Element>();
+  const announcedInvalid = new WeakSet<Element>();
+  const dirtyFallback = new WeakMap<Element, { hasInteracted: boolean; hasBlurred: boolean }>();
+  const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+
+  const linkFieldError = (el: HTMLElement, shown: boolean) => {
+    const errorId = el.dataset.error;
+    if (!errorId) return;
+    const ids = (el.getAttribute('aria-describedby') || '')
+      .split(/\s+/)
+      .filter((id) => id && id !== errorId);
+    if (shown) ids.push(errorId);
+    if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+    else el.removeAttribute('aria-describedby');
+  };
+
+  const spokenText = (node: Node): string => {
+    const copy = node.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+    return (copy.textContent || '').replace(/\s+/g, ' ').trim();
+  };
+
+  const announceFieldError = (el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
+    const errorId = el.dataset.error;
+    const errorEl = errorId ? document.getElementById(errorId) : null;
+    if (!errorEl) return;
+    const label = el.labels?.[0] ? `${spokenText(el.labels[0])}: ` : '';
+    window.clearTimeout(announceTimer);
+    formAnnouncer.textContent = '';
+    announcedField = el;
+    announceTimer = window.setTimeout(() => {
+      formAnnouncer.textContent = label + spokenText(errorEl);
+    }, 500);
+  };
+
+  const setFieldInvalidState = (
+    el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
+    invalid: boolean,
+    announce = false,
+  ) => {
+    if (invalid) {
+      if (!supportsUserInvalid) {
+        el.classList.add('user-invalid-fallback');
+        el.classList.remove('user-valid-fallback');
+      }
+      if (announce && !announcedInvalid.has(el)) {
+        announceFieldError(el);
+        announcedInvalid.add(el);
+      }
+      el.setAttribute('aria-invalid', 'true');
+      linkFieldError(el, true);
+      flaggedInvalid.add(el);
+    } else if (flaggedInvalid.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+      if (!supportsUserInvalid) {
+        el.classList.remove('user-invalid-fallback');
+        if (el.value.trim().length > 0) el.classList.add('user-valid-fallback');
+      }
+      el.setAttribute('aria-invalid', 'false');
+      linkFieldError(el, false);
+      flaggedInvalid.delete(el);
+      announcedInvalid.delete(el);
+      if (announcedField === el) {
+        window.clearTimeout(announceTimer);
+        formAnnouncer.textContent = '';
+      }
+    }
+  };
+
+  const syncAriaValidity = (target: EventTarget | null, announce = false) => {
+    if (
+      !(
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLSelectElement ||
+        target instanceof HTMLTextAreaElement
+      ) ||
+      !target.dataset.error
+    ) {
+      return;
+    }
+    if (supportsUserInvalid) {
+      setFieldInvalidState(target, target.matches(':user-invalid'), announce);
+    } else {
+      const state = dirtyFallback.get(target);
+      if (state?.hasInteracted && state?.hasBlurred) {
+        setFieldInvalidState(target, !target.validity.valid, announce);
+      }
+    }
+  };
+
+  if (form) {
+    form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-error]').forEach((el) => {
+      el.setAttribute('aria-invalid', 'false');
+    });
+
+    form.addEventListener(
+      'blur',
+      (e) => {
+        if (!supportsUserInvalid && e.target instanceof Element) {
+          const st = dirtyFallback.get(e.target) || { hasInteracted: false, hasBlurred: false };
+          st.hasBlurred = true;
+          dirtyFallback.set(e.target, st);
+        }
+        syncAriaValidity(e.target, true);
+      },
+      true,
+    );
+
+    form.addEventListener('input', (e) => {
+      if (!supportsUserInvalid && e.target instanceof Element) {
+        const st = dirtyFallback.get(e.target) || { hasInteracted: false, hasBlurred: false };
+        st.hasInteracted = true;
+        dirtyFallback.set(e.target, st);
+      }
+      if (e.target instanceof Element && e.target.hasAttribute('aria-invalid')) {
+        syncAriaValidity(e.target);
+      }
+    });
+
+    form.addEventListener(
+      'invalid',
+      (e) => {
+        if (e.target instanceof Element) {
+          announcedInvalid.add(e.target);
+          if (!supportsUserInvalid) {
+            dirtyFallback.set(e.target, { hasInteracted: true, hasBlurred: true });
+          }
+          syncAriaValidity(e.target);
+        }
+      },
+      true,
+    );
   }
 
   function setFeedback(text: string, kind: 'error' | 'success' | '') {
@@ -447,6 +732,7 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
     const isNotAttending = checkedRadio?.value === 'tidak_hadir';
     attendingFields.classList.toggle('is-collapsed', isNotAttending);
     attendingFields.setAttribute('aria-hidden', String(isNotAttending));
+    (attendingFields as HTMLElement & { inert: boolean }).inert = isNotAttending;
     attendingFields
       .querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')
       .forEach((ctrl) => {
@@ -478,10 +764,35 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
     lastSummaryWishes = nextWishes;
   }
 
-  function syncWishesOverflowMask() {
-    if (!wishesList) return;
-    const overflows = wishesList.scrollHeight > wishesList.clientHeight + 6;
-    wishesList.classList.toggle('has-overflow', overflows);
+  let wishesFadeObserver: IntersectionObserver | null = null;
+  const supportsScrollTimeline = CSS.supports('animation-timeline', 'scroll()');
+
+  function syncWishesFadeSentinels() {
+    if (!wishesList || supportsScrollTimeline || !('IntersectionObserver' in window)) return;
+    wishesFadeObserver?.disconnect();
+
+    const startSentinel = document.createElement('div');
+    const endSentinel = document.createElement('div');
+    for (const s of [startSentinel, endSentinel]) {
+      s.setAttribute('aria-hidden', 'true');
+      s.style.cssText = 'min-inline-size:1px;min-block-size:1px;flex:none;';
+    }
+    wishesList.prepend(startSentinel);
+    wishesList.append(endSentinel);
+
+    wishesFadeObserver = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          wishesList.classList.toggle(
+            target === startSentinel ? 'more-start' : 'more-end',
+            !isIntersecting,
+          );
+        }
+      },
+      { root: wishesList, threshold: 0 },
+    );
+    wishesFadeObserver.observe(startSentinel);
+    wishesFadeObserver.observe(endSentinel);
   }
 
   function getFilteredEntries(): RsvpEntry[] {
@@ -511,7 +822,7 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
       empty.textContent =
         'Jadilah yang pertama mengirimkan doa restu untuk Maria\u00A0&\u00A0Chris.';
       wishesList.appendChild(empty);
-      syncWishesOverflowMask();
+      wishesList.classList.remove('more-start', 'more-end');
       return;
     }
 
@@ -520,7 +831,7 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
       empty.className = 'wishes-empty';
       empty.textContent = 'Belum ada catatan pada kategori ini.';
       wishesList.appendChild(empty);
-      syncWishesOverflowMask();
+      wishesList.classList.remove('more-start', 'more-end');
       return;
     }
 
@@ -572,21 +883,71 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
       wishesList.appendChild(article);
     }
 
-    requestAnimationFrame(syncWishesOverflowMask);
+    requestAnimationFrame(syncWishesFadeSentinels);
   }
 
-  wishesFilterBar?.querySelectorAll<HTMLButtonElement>('[data-wish-filter]').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const next = (tab.dataset.wishFilter as WishFilter) || 'all';
-      activeFilter = next;
-      wishesFilterBar.querySelectorAll<HTMLButtonElement>('[data-wish-filter]').forEach((btn) => {
-        const isMatch = btn === tab;
-        btn.classList.toggle('is-active', isMatch);
-        btn.setAttribute('aria-selected', String(isMatch));
+  const filterTabs = wishesFilterBar
+    ? Array.from(wishesFilterBar.querySelectorAll<HTMLButtonElement>('[data-wish-filter]'))
+    : [];
+
+  function activateFilterTab(tab: HTMLButtonElement, moveFocus = false) {
+    const next = (tab.dataset.wishFilter as WishFilter) || 'all';
+    if (activeFilter === next && !moveFocus) return;
+    activeFilter = next;
+
+    for (const btn of filterTabs) {
+      const isMatch = btn === tab;
+      btn.classList.toggle('is-active', isMatch);
+      btn.setAttribute('aria-selected', String(isMatch));
+      btn.tabIndex = isMatch ? 0 : -1;
+    }
+    if (moveFocus) {
+      tab.focus();
+      tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    if (wishesList && tab.id) {
+      wishesList.setAttribute('aria-labelledby', tab.id);
+    }
+    highlightEntryId = null;
+
+    if (
+      wishesList &&
+      'startViewTransition' in document &&
+      !prefersReducedMotion
+    ) {
+      wishesList.style.viewTransitionName = 'wishes-panel';
+      const transition = (
+        document as Document & {
+          startViewTransition: (cb: () => void) => { finished: Promise<void> };
+        }
+      ).startViewTransition(() => {
+        renderEntries();
       });
-      highlightEntryId = null;
+      transition.finished.finally(() => {
+        wishesList.style.viewTransitionName = '';
+      });
+    } else {
       renderEntries();
-    });
+    }
+  }
+
+  filterTabs.forEach((tab) => {
+    tab.addEventListener('click', () => activateFilterTab(tab, false));
+  });
+
+  wishesFilterBar?.addEventListener('keydown', (ev) => {
+    const currentIndex = filterTabs.findIndex((t) => t === document.activeElement);
+    if (currentIndex < 0) return;
+    let nextIndex = -1;
+    if (ev.key === 'ArrowRight') nextIndex = (currentIndex + 1) % filterTabs.length;
+    else if (ev.key === 'ArrowLeft')
+      nextIndex = (currentIndex - 1 + filterTabs.length) % filterTabs.length;
+    else if (ev.key === 'Home') nextIndex = 0;
+    else if (ev.key === 'End') nextIndex = filterTabs.length - 1;
+    if (nextIndex >= 0) {
+      ev.preventDefault();
+      activateFilterTab(filterTabs[nextIndex], true);
+    }
   });
 
   function renderLoadError() {
@@ -621,7 +982,10 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
     if (!wishesList) return;
     wishesList.setAttribute('aria-busy', 'true');
     try {
-      const res = await fetch('/api/rsvp', { headers: { Accept: 'application/json' } });
+      const res = await fetch('/api/rsvp', {
+        headers: { Accept: 'application/json' },
+        signal: createTimeoutSignal(10_000),
+      });
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }
@@ -650,9 +1014,16 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
     const website = String(fd.get('website') ?? '');
 
     if (!guest_name) {
+      if (rsvpNameInput) {
+        setFieldInvalidState(rsvpNameInput, true, false);
+        rsvpNameInput.focus();
+      }
       setFeedback('Mohon isi nama lengkap Anda terlebih dahulu.', 'error');
-      (document.getElementById('rsvp-name') as HTMLInputElement | null)?.focus();
       return;
+    }
+
+    if (rsvpNameInput) {
+      setFieldInvalidState(rsvpNameInput, false, false);
     }
 
     submitBtn.disabled = true;
@@ -664,6 +1035,7 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
       const res = await fetch('/api/rsvp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: createTimeoutSignal(10_000),
         body: JSON.stringify({
           guest_name,
           attendance,
@@ -691,9 +1063,12 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
         syncCharCount();
       }
       await loadRsvps();
-    } catch {
+    } catch (err) {
+      const isTimeout = err instanceof DOMException && err.name === 'TimeoutError';
       setFeedback(
-        'Koneksi terputus saat mengirim konfirmasi. Periksa internet Anda dan coba lagi.',
+        isTimeout
+          ? 'Permintaan terlalu lama merespons. Silakan periksa koneksi dan coba lagi.'
+          : 'Koneksi terputus saat mengirim konfirmasi. Periksa internet Anda dan coba lagi.',
         'error',
       );
     } finally {

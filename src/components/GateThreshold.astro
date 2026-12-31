@@ -17,6 +17,8 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     <img
       src="/plates/candi-bentar-left.png"
       alt=""
+      width="282"
+      height="778"
       class="gate-pillar gate-pillar--left"
       loading="eager"
       decoding="async"
@@ -28,6 +30,8 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     <img
       src="/plates/candi-bentar-right.png"
       alt=""
+      width="285"
+      height="778"
       class="gate-pillar gate-pillar--right"
       loading="eager"
       decoding="async"
@@ -54,6 +58,7 @@ import coupleSeated from '../assets/photos/couple-seated.png';
             sizes="(min-width: 768px) 240px, 176px"
             class="gate-portrait-img"
             loading="eager"
+            fetchpriority="high"
           />
         </div>
       </div>
@@ -378,7 +383,7 @@ import coupleSeated from '../assets/photos/couple-seated.png';
 
   .gate-guest-name {
     font-family: var(--font-body);
-    font-size: clamp(0.98rem, 3.8vw, 1.16rem);
+    font-size: clamp(0.98rem, 0.72rem + 1.2vw, 1.16rem);
     color: var(--ink-ivory);
     line-height: 1.35;
     padding-inline: 8px;
@@ -389,7 +394,7 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     margin: 0;
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(2.15rem, 9.6vw, 3.55rem);
+    font-size: clamp(2.15rem, 1.1rem + 5.2vw, 3.55rem);
     line-height: 1.04;
     letter-spacing: -0.02em;
     color: var(--ink-ivory);
@@ -398,7 +403,7 @@ import coupleSeated from '../assets/photos/couple-seated.png';
   .gate-meta {
     margin: 8px 0 20px;
     font-family: var(--font-ui);
-    font-size: clamp(0.82rem, 3.4vw, 0.94rem);
+    font-size: clamp(0.82rem, 0.72rem + 0.6vw, 0.94rem);
     letter-spacing: 0.03em;
     color: var(--gold-bright);
     font-variant-numeric: tabular-nums;

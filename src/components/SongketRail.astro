@@ -2,7 +2,7 @@
 import { WEDDING } from '../data/wedding';
 ---
 
-<aside class="songket-rail" aria-label="Navigasi bab undangan">
+<aside id="songket-rail" class="songket-rail" aria-label="Navigasi bab undangan" inert>
   <!-- Continuous scroll progress spine along inner edge -->
   <span class="rail-progress" aria-hidden="true">
     <span class="rail-progress-fill"></span>
@@ -80,18 +80,20 @@ import { WEDDING } from '../data/wedding';
     transform: scaleY(var(--scroll-p, 0));
   }
 
-  @supports (animation-timeline: scroll(root)) {
-    @keyframes songket-scroll-progress {
-      from {
-        transform: scaleY(0);
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll(root)) {
+      @keyframes songket-scroll-progress {
+        from {
+          transform: scaleY(0);
+        }
+        to {
+          transform: scaleY(1);
+        }
       }
-      to {
-        transform: scaleY(1);
+      .rail-progress-fill {
+        animation: songket-scroll-progress auto linear;
+        animation-timeline: scroll(root);
       }
-    }
-    .rail-progress-fill {
-      animation: songket-scroll-progress linear both;
-      animation-timeline: scroll(root);
     }
   }
 
@@ -105,6 +107,7 @@ import { WEDDING } from '../data/wedding';
     align-items: center;
     justify-content: space-between;
     padding-block: 16px;
+    scroll-target-group: auto;
   }
 
   .rail-link {
@@ -125,7 +128,7 @@ import { WEDDING } from '../data/wedding';
 
   .rail-link:hover,
   .rail-link:focus-visible,
-  .rail-link.is-active {
+  .rail-link:is(:target-current, .is-active) {
     opacity: 1;
   }
 
@@ -156,7 +159,7 @@ import { WEDDING } from '../data/wedding';
       opacity 220ms var(--ease-ui);
   }
 
-  .rail-link.is-active .rail-bar {
+  .rail-link:is(:target-current, .is-active) .rail-bar {
     height: 52px;
     opacity: 1;
   }
@@ -170,7 +173,7 @@ import { WEDDING } from '../data/wedding';
     .rail-bar {
       width: 5px;
     }
-    .rail-link.is-active .rail-bar {
+    .rail-link:is(:target-current, .is-active) .rail-bar {
       height: 62px;
     }
   }
