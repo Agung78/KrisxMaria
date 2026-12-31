@@ -25,6 +25,10 @@ export function initGate({ prefersReducedMotion, onOpened }: GateOptions): GateC
   }
 
   let isOpen = false;
+  let isClosing = false;
+  let closeRaf: number | null = null;
+  let closeFinishTimer: number | undefined;
+  let suppressFocusPeek = false;
   let revealTimer: number | undefined;
   let animCleanupTimer: number | undefined;
 
@@ -38,10 +42,59 @@ export function initGate({ prefersReducedMotion, onOpened }: GateOptions): GateC
     }, 1100);
   }
 
+  function cancelPendingClose() {
+    if (closeRaf !== null) {
+      cancelAnimationFrame(closeRaf);
+      closeRaf = null;
+    }
+    if (closeFinishTimer !== undefined) {
+      window.clearTimeout(closeFinishTimer);
+      closeFinishTimer = undefined;
+    }
+    isClosing = false;
+    gate?.classList.remove('is-closing');
+    document.body.classList.remove('gate-closing');
+  }
+
+  function finishCloseGate() {
+    if (!isClosing || !gate) return;
+    if (closeRaf !== null) {
+      cancelAnimationFrame(closeRaf);
+      closeRaf = null;
+    }
+    if (closeFinishTimer !== undefined) {
+      window.clearTimeout(closeFinishTimer);
+      closeFinishTimer = undefined;
+    }
+    window.clearTimeout(animCleanupTimer);
+    isClosing = false;
+    gate.classList.remove('is-closing', 'is-animating');
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    document.body.classList.add('gate-locked');
+    document.body.classList.remove('gate-closing');
+    if (openingSpread && !prefersReducedMotion) {
+      openingSpread.classList.remove('is-revealed');
+    }
+    suppressFocusPeek = true;
+    openBtn?.focus({ preventScroll: true });
+    suppressFocusPeek = false;
+  }
+
   function endGateAnimationOnTransition(ev: TransitionEvent) {
-    if (ev.target instanceof Element && ev.target.classList.contains('gate-leaf--left')) {
-      window.clearTimeout(animCleanupTimer);
-      gate?.classList.remove('is-animating');
+    if (
+      ev.propertyName === 'transform' &&
+      ev.target instanceof Element &&
+      ev.target.classList.contains('gate-leaf--left')
+    ) {
+      if (isClosing) {
+        finishCloseGate();
+      } else {
+        window.clearTimeout(animCleanupTimer);
+        gate?.classList.remove('is-animating');
+      }
     }
   }
   gate.addEventListener('transitionend', endGateAnimationOnTransition);
@@ -132,7 +185,11 @@ export function initGate({ prefersReducedMotion, onOpened }: GateOptions): GateC
   }
 
   function openGate(immediate = false) {
-    if (!gate || isOpen) return;
+    if (!gate) return;
+    if (isClosing) {
+      cancelPendingClose();
+    }
+    if (isOpen) return;
     isOpen = true;
     stopFoilLight();
     gate.classList.remove('is-peeking', 'is-dragging');
@@ -154,24 +211,29 @@ export function initGate({ prefersReducedMotion, onOpened }: GateOptions): GateC
   }
 
   function closeGate() {
-    if (!gate) return;
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (!gate || !isOpen || isClosing) return;
+    isClosing = true;
     isOpen = false;
     gate.style.removeProperty('--gate-drag');
     gate.classList.remove('is-peeking', 'is-dragging');
-    if (!prefersReducedMotion) {
-      beginGateAnimation();
-    }
-    gate.classList.remove('is-open');
     gate.removeAttribute('aria-hidden');
     gate.inert = false;
     if (songketRail) songketRail.inert = true;
     if (inviteMain) inviteMain.inert = true;
-    document.body.classList.add('gate-locked');
-    if (openingSpread && !prefersReducedMotion) {
-      openingSpread.classList.remove('is-revealed');
+    gate.classList.add('is-closing');
+    document.body.classList.add('gate-closing');
+    if (!prefersReducedMotion) {
+      beginGateAnimation();
     }
-    openBtn?.focus({ preventScroll: true });
+    void gate.offsetWidth;
+    closeRaf = requestAnimationFrame(() => {
+      closeRaf = null;
+      gate.classList.remove('is-open');
+    });
+    closeFinishTimer = window.setTimeout(
+      finishCloseGate,
+      prefersReducedMotion ? 220 : 1020,
+    );
   }
 
   // Initial progressive locking (keeps content readable with JS disabled)
@@ -193,7 +255,7 @@ export function initGate({ prefersReducedMotion, onOpened }: GateOptions): GateC
   // Hover/focus anticipation ("crack open")
   if (openBtn && !prefersReducedMotion) {
     const startPeek = () => {
-      if (!isOpen) gate.classList.add('is-peeking');
+      if (!isOpen && !isClosing && !suppressFocusPeek) gate.classList.add('is-peeking');
     };
     const endPeek = () => {
       gate.classList.remove('is-peeking');
@@ -242,7 +304,7 @@ export function initGate({ prefersReducedMotion, onOpened }: GateOptions): GateC
 
   if (!prefersReducedMotion) {
     gate.addEventListener('pointerdown', (ev) => {
-      if (isOpen || ev.button > 0) return;
+      if (isOpen || isClosing || ev.button > 0) return;
       if (ev.target instanceof Element && ev.target.closest('#open-gate-btn')) {
         return; // Keep 1-tap button activation instantaneous
       }
@@ -293,7 +355,7 @@ export function initGate({ prefersReducedMotion, onOpened }: GateOptions): GateC
 
   // Allow Escape to open the gate when it is the active modal threshold
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && !isOpen && !gate.inert) {
+    if (ev.key === 'Escape' && !isOpen && !isClosing && !gate.inert) {
       ev.preventDefault();
       openGate(false);
     }

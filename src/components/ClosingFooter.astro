@@ -28,7 +28,20 @@ import { WEDDING } from '../data/wedding';
 
     <div class="closing-sign">
       <span class="closing-monogram">
-        Maria <em class="amp-italic">&amp;</em> Chris
+        <span class="sr-only">Maria &amp; Chris</span>
+        <picture aria-hidden="true">
+          <source type="image/avif" srcset="/plates/maria-chris-wordmark.avif" />
+          <source type="image/webp" srcset="/plates/maria-chris-wordmark.webp" />
+          <img
+            src="/plates/maria-chris-wordmark.webp"
+            alt=""
+            width="399"
+            height="216"
+            class="closing-wordmark"
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
       </span>
       <span class="closing-date">{WEDDING.dateDisplay} · {WEDDING.locationShort}</span>
     </div>
@@ -114,15 +127,20 @@ import { WEDDING } from '../data/wedding';
   .closing-sign {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    align-items: center;
+    gap: 10px;
     margin-bottom: 28px;
   }
 
   .closing-monogram {
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 1.15rem + 3vw, 2.8rem);
-    color: var(--gold-bright);
-    line-height: 1.05;
+    display: flex;
+    justify-content: center;
+  }
+
+  .closing-wordmark {
+    width: clamp(168px, 42vw, 232px);
+    height: auto;
+    filter: drop-shadow(0 4px 14px rgba(8, 2, 4, 0.58));
   }
 
   .closing-date {

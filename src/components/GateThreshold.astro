@@ -116,7 +116,20 @@ import coupleSeated from '../assets/photos/couple-seated.png';
       </div>
 
       <p id="gate-title" class="gate-title">
-        Maria <em class="amp-italic">&amp;</em> Chris
+        <span class="sr-only">Maria &amp; Chris</span>
+        <picture aria-hidden="true">
+          <source type="image/avif" srcset="/plates/maria-chris-wordmark.avif" />
+          <source type="image/webp" srcset="/plates/maria-chris-wordmark.webp" />
+          <img
+            src="/plates/maria-chris-wordmark.webp"
+            alt=""
+            width="399"
+            height="216"
+            class="gate-wordmark"
+            loading="eager"
+            decoding="async"
+          />
+        </picture>
       </p>
       <p class="gate-meta">Senin, 8 Februari 2027 · Gianyar, Bali</p>
 
@@ -149,12 +162,20 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     visibility: visible;
     opacity: 1;
     touch-action: pan-x pinch-zoom;
-    transition: visibility 0s linear 0.96s;
+    transition: visibility 0s linear 0s;
   }
 
   .gate-overlay.is-open {
     pointer-events: none;
     visibility: hidden;
+    transition: visibility 0s linear 0.96s;
+  }
+
+  .gate-overlay.is-closing {
+    pointer-events: auto;
+    visibility: visible;
+    touch-action: none;
+    transition: visibility 0s linear 0s;
   }
 
   .gate-backdrop {
@@ -203,6 +224,12 @@ import coupleSeated from '../assets/photos/couple-seated.png';
       transform 680ms var(--ease-gate);
   }
 
+  .gate-overlay.is-closing .gate-seam-glow {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.45);
+    transition: none;
+  }
+
   .gate-leaf {
     position: absolute;
     top: 0;
@@ -221,6 +248,38 @@ import coupleSeated from '../assets/photos/couple-seated.png';
   .gate-overlay.is-animating .gate-leaf,
   .gate-overlay.is-dragging .gate-leaf {
     will-change: transform;
+  }
+
+  .gate-overlay.is-animating .gate-portrait-peek,
+  .gate-overlay.is-animating .gate-panel {
+    will-change: transform, opacity;
+  }
+
+  /* Choreographed close sequence: doors sweep shut first, then portrait, plaque, and clasp settle */
+  .gate-overlay.is-closing:not(.is-open) .gate-backdrop {
+    transition: opacity 620ms var(--ease-gate) 120ms;
+  }
+
+  .gate-overlay.is-closing:not(.is-open) .gate-leaf {
+    transition: transform var(--dur-gate) var(--ease-gate);
+  }
+
+  .gate-overlay.is-closing:not(.is-open) .gate-portrait-peek {
+    transition:
+      opacity 520ms var(--ease-gate) 260ms,
+      transform 560ms var(--ease-gate) 260ms;
+  }
+
+  .gate-overlay.is-closing:not(.is-open) .gate-panel {
+    transition:
+      opacity 500ms var(--ease-gate) 320ms,
+      transform 540ms var(--ease-gate) 320ms;
+  }
+
+  .gate-overlay.is-closing:not(.is-open) .gate-clasp {
+    transition:
+      opacity 420ms var(--ease-gate) 360ms,
+      transform 500ms var(--ease-gate) 360ms;
   }
 
   .gate-overlay.is-dragging .gate-leaf,
@@ -422,7 +481,7 @@ import coupleSeated from '../assets/photos/couple-seated.png';
   .gate-panel {
     position: relative;
     width: min(100%, 440px);
-    padding: 22px 22px 20px;
+    padding: 18px 22px 18px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -481,7 +540,7 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     flex-direction: column;
     align-items: center;
     gap: 5px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
     max-width: 100%;
   }
 
@@ -508,16 +567,18 @@ import coupleSeated from '../assets/photos/couple-seated.png';
 
   .gate-title {
     margin: 0;
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: clamp(2.15rem, 1.1rem + 5.2vw, 3.55rem);
-    line-height: 1.04;
-    letter-spacing: -0.02em;
-    color: var(--ink-ivory);
+    display: flex;
+    justify-content: center;
+  }
+
+  .gate-wordmark {
+    width: clamp(168px, 46vw, 224px);
+    height: auto;
+    filter: drop-shadow(0 4px 12px rgba(8, 2, 4, 0.58));
   }
 
   .gate-meta {
-    margin: 8px 0 20px;
+    margin: 6px 0 16px;
     font-family: var(--font-ui);
     font-size: clamp(0.82rem, 0.72rem + 0.6vw, 0.94rem);
     letter-spacing: 0.03em;
@@ -574,8 +635,8 @@ import coupleSeated from '../assets/photos/couple-seated.png';
       gap: 3px;
     }
 
-    .gate-title {
-      font-size: clamp(1.75rem, 4.5vw, 2.35rem);
+    .gate-wordmark {
+      width: clamp(132px, 28vw, 176px);
     }
 
     .gate-meta {
@@ -630,8 +691,11 @@ import coupleSeated from '../assets/photos/couple-seated.png';
       height: auto;
     }
     .gate-panel {
-      padding: 24px 36px 26px;
+      padding: 20px 36px 22px;
       width: min(100%, 510px);
+    }
+    .gate-wordmark {
+      width: clamp(200px, 22vw, 252px);
     }
   }
 
@@ -639,10 +703,24 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     .gate-overlay {
       transition:
         opacity 180ms var(--ease-ui),
-        visibility 0s linear 180ms;
+        visibility 0s linear 0s;
     }
     .gate-overlay.is-open {
       opacity: 0;
+      transition:
+        opacity 180ms var(--ease-ui),
+        visibility 0s linear 180ms;
+    }
+    .gate-overlay.is-closing {
+      transition:
+        opacity 180ms var(--ease-ui),
+        visibility 0s linear 0s;
+    }
+    .gate-overlay.is-closing:not(.is-open) .gate-backdrop,
+    .gate-overlay.is-closing:not(.is-open) .gate-portrait-peek,
+    .gate-overlay.is-closing:not(.is-open) .gate-panel,
+    .gate-overlay.is-closing:not(.is-open) .gate-clasp {
+      transition-delay: 0ms;
     }
     .gate-overlay.is-open .gate-leaf--left,
     .gate-overlay.is-open .gate-leaf--right,

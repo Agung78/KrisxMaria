@@ -516,12 +516,12 @@ import coupleStanding from '../assets/photos/couple-standing.png';
 
   @media (min-width: 960px) {
     .opening-spread {
-      padding-block: 56px;
+      padding-block: clamp(28px, 4.5dvh, 56px);
     }
 
     .opening-grid {
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-      gap: 56px;
+      gap: clamp(32px, 4vw, 56px);
     }
 
     .opening-copy {
@@ -531,15 +531,15 @@ import coupleStanding from '../assets/photos/couple-standing.png';
     .arch-stage {
       order: 2;
       justify-content: center;
-      min-height: 580px;
+      min-height: min(560px, 74dvh);
     }
 
     .arch-wrap {
-      width: min(100%, 440px);
+      width: min(100%, 440px, calc(74dvh * 0.75));
     }
 
     .date-stack {
-      left: -52px;
+      left: clamp(-48px, -3.2vw, -20px);
       bottom: 24px;
       font-size: var(--type-display);
     }

@@ -51,7 +51,8 @@ import { WEDDING } from '../data/wedding';
     transition: transform 680ms var(--ease-gate) 160ms;
   }
 
-  :global(body.gate-locked) .songket-rail {
+  :global(body.gate-locked) .songket-rail,
+  :global(body.gate-closing) .songket-rail {
     transform: translateX(-100%);
     transition-delay: 0ms;
   }
