@@ -35,6 +35,7 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
   import { initCopyAddress } from '../scripts/copy-address';
   import { initLightbox } from '../scripts/lightbox';
   import { initRsvp } from '../scripts/rsvp';
+  import { initCalligraphy } from '../scripts/calligraphy';
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!prefersReducedMotion) {
@@ -44,11 +45,16 @@ import PortraitLightbox from '../components/PortraitLightbox.astro';
   initGuestPersonalization();
   const scrollSpine = initScrollSpine(prefersReducedMotion);
   const reveals = initReveals(prefersReducedMotion);
+  const calligraphy = initCalligraphy(prefersReducedMotion);
   initGate({
     prefersReducedMotion,
-    onOpened: () => {
+    onOpened: (immediate) => {
       scrollSpine.syncAria();
       reveals.markInViewport();
+      calligraphy.play('hero', immediate);
+    },
+    onClosed: () => {
+      calligraphy.play('immediate', false);
     },
   });
   initCountdown(prefersReducedMotion);

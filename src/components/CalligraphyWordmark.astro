@@ -1,0 +1,103 @@
+---
+import {
+  WORDMARK_ARTWORK_PATH,
+  WORDMARK_HEIGHT,
+  WORDMARK_MASK_STROKES,
+  WORDMARK_VIEWBOX,
+  WORDMARK_WIDTH,
+} from '../data/wordmark-paths';
+
+interface Props {
+  idPrefix: string;
+  trigger: 'immediate' | 'hero' | 'scroll';
+  class?: string;
+  ariaLabel?: string;
+}
+
+const {
+  idPrefix,
+  trigger,
+  class: className,
+  ariaLabel = 'Maria & Chris',
+} = Astro.props;
+
+const gradientId = `${idPrefix}-gold`;
+const maskId = `${idPrefix}-reveal`;
+---
+
+<svg
+  class:list={['calligraphy-wordmark', className]}
+  viewBox={WORDMARK_VIEWBOX}
+  width={WORDMARK_WIDTH}
+  height={WORDMARK_HEIGHT}
+  role="img"
+  aria-label={ariaLabel}
+  data-calligraphy
+  data-calligraphy-trigger={trigger}
+>
+  <defs>
+    <linearGradient id={gradientId} x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#f2da97" />
+      <stop offset="52%" stop-color="#dfb968" />
+      <stop offset="100%" stop-color="#c89d48" />
+    </linearGradient>
+
+    <mask
+      id={maskId}
+      maskUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width={WORDMARK_WIDTH}
+      height={WORDMARK_HEIGHT}
+    >
+      <rect x="0" y="0" width={WORDMARK_WIDTH} height={WORDMARK_HEIGHT} fill="#000" />
+      {WORDMARK_MASK_STROKES.map((stroke) => (
+        <path
+          class="mask-path"
+          data-stroke-id={stroke.id}
+          data-pause={stroke.pause}
+          data-ease={stroke.ease ?? 'cubic-bezier(0.37, 0, 0.63, 1)'}
+          stroke-width={stroke.strokeWidth}
+          d={stroke.d}
+          fill="none"
+          stroke="#fff"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      ))}
+    </mask>
+  </defs>
+
+  <g class="artwork" mask={`url(#${maskId})`} fill={`url(#${gradientId})`}>
+    <path d={WORDMARK_ARTWORK_PATH} fill-rule="evenodd" />
+  </g>
+</svg>
+
+<style>
+  .calligraphy-wordmark {
+    display: block;
+    height: auto;
+  }
+
+  :global(html.motion-ready) .calligraphy-wordmark:not(.ink-ready) .artwork {
+    opacity: 0;
+  }
+
+  .mask-path {
+    fill: none;
+    stroke: #fff;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .artwork {
+      opacity: 1 !important;
+    }
+
+    .mask-path {
+      stroke-dasharray: none !important;
+      stroke-dashoffset: 0 !important;
+    }
+  }
+</style>

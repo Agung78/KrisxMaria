@@ -1,5 +1,6 @@
 ---
 import { WEDDING } from '../data/wedding';
+import CalligraphyWordmark from './CalligraphyWordmark.astro';
 ---
 
 <footer class="closing-footer damask-surface">
@@ -28,20 +29,7 @@ import { WEDDING } from '../data/wedding';
 
     <div class="closing-sign">
       <span class="closing-monogram">
-        <span class="sr-only">Maria &amp; Chris</span>
-        <picture aria-hidden="true">
-          <source type="image/avif" srcset="/plates/maria-chris-wordmark.avif" />
-          <source type="image/webp" srcset="/plates/maria-chris-wordmark.webp" />
-          <img
-            src="/plates/maria-chris-wordmark.webp"
-            alt=""
-            width="399"
-            height="216"
-            class="closing-wordmark"
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
+        <CalligraphyWordmark idPrefix="closing" trigger="scroll" class="closing-wordmark" />
       </span>
       <span class="closing-date">{WEDDING.dateDisplay} · {WEDDING.locationShort}</span>
     </div>

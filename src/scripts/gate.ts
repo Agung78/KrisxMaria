@@ -5,10 +5,11 @@ export interface GateController {
 
 interface GateOptions {
   prefersReducedMotion: boolean;
-  onOpened?: () => void;
+  onOpened?: (immediate: boolean) => void;
+  onClosed?: () => void;
 }
 
-export function initGate({ prefersReducedMotion, onOpened }: GateOptions): GateController {
+export function initGate({ prefersReducedMotion, onOpened, onClosed }: GateOptions): GateController {
   const gate = document.getElementById('sampul');
   const songketRail = document.getElementById('songket-rail') as (HTMLElement & { inert: boolean }) | null;
   const inviteMain = document.getElementById('invite-main') as (HTMLElement & { inert: boolean }) | null;
@@ -81,6 +82,7 @@ export function initGate({ prefersReducedMotion, onOpened }: GateOptions): GateC
     suppressFocusPeek = true;
     openBtn?.focus({ preventScroll: true });
     suppressFocusPeek = false;
+    onClosed?.();
   }
 
   function endGateAnimationOnTransition(ev: TransitionEvent) {
@@ -207,7 +209,7 @@ export function initGate({ prefersReducedMotion, onOpened }: GateOptions): GateC
     if (openingSpread) {
       openingSpread.focus({ preventScroll: true });
     }
-    onOpened?.();
+    onOpened?.(immediate);
   }
 
   function closeGate() {

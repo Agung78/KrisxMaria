@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import coupleSeated from '../assets/photos/couple-seated.png';
+import CalligraphyWordmark from './CalligraphyWordmark.astro';
 ---
 
 <div
@@ -116,20 +117,7 @@ import coupleSeated from '../assets/photos/couple-seated.png';
       </div>
 
       <p id="gate-title" class="gate-title">
-        <span class="sr-only">Maria &amp; Chris</span>
-        <picture aria-hidden="true">
-          <source type="image/avif" srcset="/plates/maria-chris-wordmark.avif" />
-          <source type="image/webp" srcset="/plates/maria-chris-wordmark.webp" />
-          <img
-            src="/plates/maria-chris-wordmark.webp"
-            alt=""
-            width="399"
-            height="216"
-            class="gate-wordmark"
-            loading="eager"
-            decoding="async"
-          />
-        </picture>
+        <CalligraphyWordmark idPrefix="gate" trigger="immediate" class="gate-wordmark" />
       </p>
       <p class="gate-meta">Senin, 8 Februari 2027 · Gianyar, Bali</p>
 
