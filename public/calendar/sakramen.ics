@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Maria & Chris Wedding//ID
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:maria-chris-sakramen-20270208@krisxmaria
+DTSTAMP:20261231T120000Z
+DTSTART:20270208T030000Z
+DTEND:20270208T050000Z
+SUMMARY:Sakramen Perkawinan — Maria & Chris
+DESCRIPTION:Sakramen Perkawinan Maria Jayanti Ginting & Christopher Pelayo Harsamto (11.00 WITA).
+LOCATION:Gereja Santa Maria Ratu Rosari\, Jl. Mulawarman No.92A\, Abianbase\, Kec. Gianyar\, Kabupaten Gianyar\, Bali 80515
+STATUS:CONFIRMED
+END:VEVENT
+END:VCALENDAR

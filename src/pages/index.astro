@@ -1,0 +1,377 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GateThreshold from '../components/GateThreshold.astro';
+import SongketRail from '../components/SongketRail.astro';
+import OpeningSpread from '../components/OpeningSpread.astro';
+import CoupleSection from '../components/CoupleSection.astro';
+import EventsSection from '../components/EventsSection.astro';
+import RsvpSection from '../components/RsvpSection.astro';
+import ClosingFooter from '../components/ClosingFooter.astro';
+---
+
+<BaseLayout>
+  <GateThreshold />
+
+  <SongketRail />
+
+  <main class="invite-main">
+    <OpeningSpread />
+    <CoupleSection />
+    <EventsSection />
+    <RsvpSection />
+    <ClosingFooter />
+  </main>
+</BaseLayout>
+
+<script>
+  // 1. Safe ?to= personalized guest greeting (plain textContent only — zero XSS)
+  const params = new URLSearchParams(window.location.search);
+  const rawGuest = params.get('to');
+  const guestName = rawGuest ? rawGuest.trim().slice(0, 80) : '';
+
+  const gateGuestEl = document.getElementById('gate-guest-name');
+  const rsvpNameInput = document.getElementById('rsvp-name') as HTMLInputElement | null;
+
+  if (guestName && gateGuestEl) {
+    gateGuestEl.textContent = guestName;
+  }
+  if (guestName && rsvpNameInput && !rsvpNameInput.value) {
+    rsvpNameInput.value = guestName;
+  }
+
+  // 2. Signature Candi Bentar gate open / replay interaction
+  const gate = document.getElementById('sampul');
+  const openBtn = document.getElementById('open-gate-btn');
+  const replayBtn = document.getElementById('replay-gate-btn');
+
+  function openGate() {
+    if (!gate) return;
+    gate.classList.add('is-open');
+    document.body.classList.remove('gate-locked');
+    gate.setAttribute('aria-hidden', 'true');
+    const target = document.getElementById('sampul-dalam');
+    if (target) {
+      target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    }
+  }
+
+  function closeGate() {
+    if (!gate) return;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    gate.classList.remove('is-open');
+    gate.removeAttribute('aria-hidden');
+    document.body.classList.add('gate-locked');
+    openBtn?.focus({ preventScroll: true });
+  }
+
+  openBtn?.addEventListener('click', openGate);
+  replayBtn?.addEventListener('click', closeGate);
+
+  // Allow jumping straight inside if user navigated directly with a section hash
+  if (window.location.hash && window.location.hash !== '#sampul') {
+    openGate();
+    const hashTarget = document.getElementById(window.location.hash.slice(1));
+    if (hashTarget) {
+      requestAnimationFrame(() => {
+        hashTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
+      });
+    }
+  }
+
+  // 3. Persistent woven Songket spine active chapter tracking
+  const railLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('[data-rail-link]'),
+  );
+  const sections = railLinks
+    .map((link) => {
+      const id = link.dataset.railLink;
+      return id ? document.getElementById(id) : null;
+    })
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  if ('IntersectionObserver' in window && sections.length > 0) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length === 0) return;
+        const activeId = visible[0].target.id;
+        for (const link of railLinks) {
+          const isMatch = link.dataset.railLink === activeId;
+          link.classList.toggle('is-active', isMatch);
+          if (isMatch) {
+            link.setAttribute('aria-current', 'true');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        }
+      },
+      {
+        rootMargin: '-28% 0px -48% 0px',
+        threshold: [0.1, 0.35, 0.65],
+      },
+    );
+
+    for (const sec of sections) observer.observe(sec);
+  }
+
+  // 4. Live WITA countdown to Senin, 8 Februari 2027 11.00 WITA
+  const countdownEl = document.getElementById('countdown');
+  const targetIso = countdownEl?.dataset.target || '2027-02-08T11:00:00+08:00';
+  const targetMs = Date.parse(targetIso);
+
+  const cdDays = countdownEl?.querySelector<HTMLElement>('[data-cd="days"]');
+  const cdHours = countdownEl?.querySelector<HTMLElement>('[data-cd="hours"]');
+  const cdMinutes = countdownEl?.querySelector<HTMLElement>('[data-cd="minutes"]');
+  const cdSeconds = countdownEl?.querySelector<HTMLElement>('[data-cd="seconds"]');
+
+  function updateCountdown() {
+    if (!countdownEl || Number.isNaN(targetMs)) return;
+    const diff = targetMs - Date.now();
+    if (diff <= 0) {
+      countdownEl.classList.add('is-arrived');
+      countdownEl.textContent = 'Hari Bahagia Telah Tiba';
+      return;
+    }
+    const days = Math.floor(diff / 86_400_000);
+    const hours = Math.floor((diff % 86_400_000) / 3_600_000);
+    const minutes = Math.floor((diff % 3_600_000) / 60_000);
+    const seconds = Math.floor((diff % 60_000) / 1_000);
+
+    if (cdDays) cdDays.textContent = String(days).padStart(2, '0');
+    if (cdHours) cdHours.textContent = String(hours).padStart(2, '0');
+    if (cdMinutes) cdMinutes.textContent = String(minutes).padStart(2, '0');
+    if (cdSeconds) cdSeconds.textContent = String(seconds).padStart(2, '0');
+  }
+
+  updateCountdown();
+  window.setInterval(updateCountdown, 1000);
+
+  // 5. Live RSVP & Ucapan wall (Astro serverless /api/rsvp + Neon Postgres)
+  type RsvpEntry = {
+    id: number;
+    guest_name: string;
+    attendance: 'hadir' | 'tidak_hadir' | 'ragu';
+    guest_count: number;
+    event_choice: 'sakramen' | 'resepsi' | 'keduanya' | 'none';
+    message: string;
+    created_at: string;
+  };
+
+  type RsvpSummary = {
+    totalResponses: number;
+    attendingCount: number;
+    attendingGuests: number;
+    wishesCount: number;
+  };
+
+  const form = document.getElementById('rsvp-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('rsvp-submit') as HTMLButtonElement | null;
+  const feedbackEl = document.getElementById('rsvp-feedback');
+  const attendingFields = document.getElementById('attending-fields');
+  const wishesList = document.getElementById('wishes-list');
+  const statGuests = document.getElementById('stat-guests');
+  const statWishes = document.getElementById('stat-wishes');
+
+  const ATTENDANCE_LABEL: Record<RsvpEntry['attendance'], string> = {
+    hadir: 'Hadir',
+    tidak_hadir: 'Tidak Hadir',
+    ragu: 'Masih Ragu',
+  };
+
+  const EVENT_LABEL: Record<RsvpEntry['event_choice'], string> = {
+    sakramen: 'Sakramen',
+    resepsi: 'Resepsi',
+    keduanya: 'Sakramen & Resepsi',
+    none: '',
+  };
+
+  function formatRelativeId(iso: string): string {
+    const t = Date.parse(iso);
+    if (Number.isNaN(t)) return '';
+    const diffSec = Math.max(0, Math.floor((Date.now() - t) / 1000));
+    if (diffSec < 60) return 'Baru saja';
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin} menit lalu`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `${diffHr} jam lalu`;
+    const diffDay = Math.floor(diffHr / 24);
+    if (diffDay < 30) return `${diffDay} hari lalu`;
+    return new Date(t).toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  }
+
+  function setFeedback(text: string, kind: 'error' | 'success' | '') {
+    if (!feedbackEl) return;
+    feedbackEl.textContent = text;
+    feedbackEl.classList.remove('is-error', 'is-success');
+    if (kind === 'error') feedbackEl.classList.add('is-error');
+    if (kind === 'success') feedbackEl.classList.add('is-success');
+  }
+
+  function syncAttendanceFields() {
+    if (!form || !attendingFields) return;
+    const selected = new FormData(form).get('attendance');
+    attendingFields.hidden = selected === 'tidak_hadir';
+  }
+
+  form?.querySelectorAll('input[name="attendance"]').forEach((radio) => {
+    radio.addEventListener('change', syncAttendanceFields);
+  });
+  syncAttendanceFields();
+
+  function renderSummary(summary?: RsvpSummary) {
+    if (!summary) return;
+    if (statGuests) statGuests.textContent = String(summary.attendingGuests ?? 0);
+    if (statWishes) statWishes.textContent = String(summary.wishesCount ?? 0);
+  }
+
+  function renderEntries(entries: RsvpEntry[]) {
+    if (!wishesList) return;
+    wishesList.replaceChildren();
+
+    if (!entries || entries.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'wishes-empty';
+      empty.textContent =
+        'Jadilah yang pertama mengirimkan doa restu untuk Maria\u00A0&\u00A0Chris.';
+      wishesList.appendChild(empty);
+      return;
+    }
+
+    for (const entry of entries) {
+      const article = document.createElement('article');
+      article.className = 'wish-entry';
+
+      const meta = document.createElement('div');
+      meta.className = 'wish-meta';
+
+      const name = document.createElement('span');
+      name.className = 'wish-name';
+      name.textContent = entry.guest_name;
+
+      const status = document.createElement('span');
+      status.className = `wish-status wish-status--${entry.attendance}`;
+      status.textContent = ATTENDANCE_LABEL[entry.attendance] ?? entry.attendance;
+
+      meta.appendChild(name);
+      meta.appendChild(status);
+      article.appendChild(meta);
+
+      if (entry.message && entry.message.trim().length > 0) {
+        const msg = document.createElement('p');
+        msg.className = 'wish-message';
+        msg.textContent = entry.message;
+        article.appendChild(msg);
+      }
+
+      const subParts: string[] = [];
+      if (entry.attendance !== 'tidak_hadir') {
+        subParts.push(`${entry.guest_count} orang`);
+        const evText = EVENT_LABEL[entry.event_choice];
+        if (evText) subParts.push(evText);
+      }
+      const rel = formatRelativeId(entry.created_at);
+      if (rel) subParts.push(rel);
+
+      if (subParts.length > 0) {
+        const time = document.createElement('span');
+        time.className = 'wish-time';
+        time.textContent = subParts.join(' · ');
+        article.appendChild(time);
+      }
+
+      wishesList.appendChild(article);
+    }
+  }
+
+  async function loadRsvps() {
+    if (!wishesList) return;
+    try {
+      const res = await fetch('/api/rsvp', { headers: { Accept: 'application/json' } });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      renderSummary(data.summary);
+      renderEntries(Array.isArray(data.entries) ? data.entries : []);
+    } catch {
+      wishesList.replaceChildren();
+      const errMsg = document.createElement('p');
+      errMsg.className = 'wishes-empty';
+      errMsg.textContent =
+        'Daftar ucapan belum dapat dimuat saat ini. Silakan muat ulang halaman nanti.';
+      wishesList.appendChild(errMsg);
+    }
+  }
+
+  loadRsvps();
+
+  form?.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (!form || !submitBtn) return;
+
+    const fd = new FormData(form);
+    const guest_name = String(fd.get('guest_name') ?? '').trim();
+    const attendance = String(fd.get('attendance') ?? 'hadir');
+    const guest_count = attendance === 'tidak_hadir' ? 0 : Number(fd.get('guest_count') ?? 1);
+    const event_choice =
+      attendance === 'tidak_hadir' ? 'none' : String(fd.get('event_choice') ?? 'keduanya');
+    const message = String(fd.get('message') ?? '').trim();
+    const website = String(fd.get('website') ?? '');
+
+    if (!guest_name) {
+      setFeedback('Mohon isi nama lengkap Anda terlebih dahulu.', 'error');
+      (document.getElementById('rsvp-name') as HTMLInputElement | null)?.focus();
+      return;
+    }
+
+    submitBtn.disabled = true;
+    const origText = submitBtn.textContent;
+    submitBtn.textContent = 'Mengirim...';
+    setFeedback('', '');
+
+    try {
+      const res = await fetch('/api/rsvp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          guest_name,
+          attendance,
+          guest_count,
+          event_choice,
+          message,
+          website,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback(
+          typeof data?.error === 'string'
+            ? data.error
+            : 'Gagal mengirim konfirmasi. Silakan coba lagi.',
+          'error',
+        );
+        return;
+      }
+
+      setFeedback('Terima kasih! Konfirmasi dan doa restu Anda telah tersimpan.', 'success');
+      const msgEl = document.getElementById('rsvp-message') as HTMLTextAreaElement | null;
+      if (msgEl) msgEl.value = '';
+      await loadRsvps();
+    } catch {
+      setFeedback(
+        'Koneksi terputus saat mengirim konfirmasi. Periksa internet Anda dan coba lagi.',
+        'error',
+      );
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = origText;
+    }
+  });
+</script>

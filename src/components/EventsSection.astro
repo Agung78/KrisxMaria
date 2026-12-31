@@ -1,0 +1,278 @@
+---
+import { WEDDING } from '../data/wedding';
+---
+
+<section id="acara" class="events-section" aria-label="Jadwal acara pernikahan">
+  <span class="songket-divider" aria-hidden="true"></span>
+
+  {WEDDING.events.map((ev) => {
+    const isIvory = ev.theme === 'ivory';
+    return (
+      <article
+        id={`event-${ev.id}`}
+        class={`event-band ${isIvory ? 'event-band--ivory' : 'event-band--burgundy'}`}
+      >
+        <div class="section-inner event-grid">
+          <div class="event-date-col">
+            <span class="event-act">{ev.actLabel}</span>
+            <p class="event-day">Senin</p>
+            <p class="event-num">08</p>
+            <p class="event-month">Februari 2027</p>
+          </div>
+
+          <div class="event-detail-col">
+            <h2 class="event-title">{ev.title}</h2>
+            <p class="event-time">{ev.timeDisplay}</p>
+
+            <div class="event-rule" aria-hidden="true"></div>
+
+            <p class="event-venue">{ev.venue}</p>
+            <p class="event-address">{ev.address}</p>
+
+            <div class="event-actions">
+              <a
+                href={ev.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class={isIvory ? 'btn-burgundy' : 'btn-gold'}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>Buka Google Maps</span>
+              </a>
+
+              <a
+                href={ev.icsPath}
+                download={`maria-chris-${ev.id}.ics`}
+                class={isIvory ? 'btn-outline-burgundy' : 'btn-outline-gold'}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                  <path d="M16 2v4"></path>
+                  <path d="M8 2v4"></path>
+                  <path d="M3 10h18"></path>
+                </svg>
+                <span>Simpan ke Kalender</span>
+              </a>
+            </div>
+
+            <a
+              href={ev.googleCalendarUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="gcal-link"
+            >
+              Tambahkan ke Google Calendar →
+            </a>
+          </div>
+        </div>
+      </article>
+    );
+  })}
+
+  <span class="songket-divider" aria-hidden="true"></span>
+</section>
+
+<style>
+  .events-section {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .event-band {
+    padding-block: clamp(54px, 8vw, 92px);
+  }
+
+  /* Act I — Daylight Sacrament on Warm Cotton Ivory */
+  .event-band--ivory {
+    background-color: var(--bg-ivory);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 251, 244, 0.72),
+      rgba(237, 227, 207, 0.56)
+    );
+    color: var(--ink-burgundy);
+  }
+
+  /* Act II — Evening Reception on Deep Burgundy */
+  .event-band--burgundy {
+    background-color: var(--bg-burgundy-plate);
+    background-image: radial-gradient(
+      circle at 80% 30%,
+      rgba(110, 28, 40, 0.45),
+      transparent 55%
+    );
+    color: var(--ink-champagne);
+    border-top: 1px solid var(--hairline-gold-strong);
+  }
+
+  .event-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .event-date-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid currentColor;
+    border-color: var(--hairline-burgundy);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .event-band--burgundy .event-date-col {
+    border-color: var(--hairline-gold);
+  }
+
+  .event-act {
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted-light);
+    margin-bottom: 6px;
+  }
+
+  .event-band--burgundy .event-act {
+    color: var(--gold-foil);
+  }
+
+  .event-day {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 0.92rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .event-num {
+    margin: 2px 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.6rem, 12vw, 5.2rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+
+  .event-band--burgundy .event-num {
+    color: var(--gold-bright);
+  }
+
+  .event-month {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+  }
+
+  .event-title {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(2rem, 7vw, 3.1rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .event-band--burgundy .event-title {
+    color: var(--ink-ivory);
+  }
+
+  .event-time {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: clamp(1.1rem, 3.8vw, 1.35rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--bg-burgundy);
+  }
+
+  .event-band--burgundy .event-time {
+    color: var(--gold-bright);
+  }
+
+  .event-rule {
+    width: 64px;
+    height: 1px;
+    margin-block: 20px;
+    background: var(--gold-deep);
+  }
+
+  .event-band--burgundy .event-rule {
+    background: var(--gold-foil);
+  }
+
+  .event-venue {
+    margin: 0 0 6px;
+    font-family: var(--font-body);
+    font-size: clamp(1.18rem, 4vw, 1.42rem);
+    line-height: 1.35;
+  }
+
+  .event-address {
+    margin: 0 0 26px;
+    max-width: 52ch;
+    font-family: var(--font-ui);
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--ink-muted-light);
+  }
+
+  .event-band--burgundy .event-address {
+    color: var(--ink-muted-dark);
+  }
+
+  .event-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .event-actions > a {
+    flex: 1 1 auto;
+    min-width: 175px;
+  }
+
+  .gcal-link {
+    display: inline-block;
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--ink-muted-light);
+    text-decoration: underline;
+  }
+
+  .event-band--burgundy .gcal-link {
+    color: var(--gold-foil);
+  }
+
+  @media (min-width: 960px) {
+    .event-grid {
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 64px;
+      align-items: center;
+    }
+
+    .event-date-col {
+      padding-bottom: 0;
+      padding-right: 36px;
+      border-bottom: 0;
+      border-right: 1px solid var(--hairline-burgundy);
+    }
+
+    .event-band--burgundy .event-date-col {
+      border-right-color: var(--hairline-gold);
+    }
+
+    .event-actions > a {
+      flex: 0 0 auto;
+    }
+  }
+</style>

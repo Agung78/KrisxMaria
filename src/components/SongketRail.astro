@@ -1,0 +1,137 @@
+---
+import { WEDDING } from '../data/wedding';
+---
+
+<aside class="songket-rail" aria-label="Navigasi bab undangan">
+  <nav class="rail-nav">
+    {WEDDING.chapters.map((chapter, idx) => (
+      <a
+        href={`#${chapter.id}`}
+        class={`rail-link ${idx === 0 ? 'is-active' : ''}`}
+        data-rail-link={chapter.id}
+        aria-current={idx === 0 ? 'true' : undefined}
+      >
+        <span class="rail-label">{chapter.label}</span>
+        <span class="rail-bar" aria-hidden="true"></span>
+      </a>
+    ))}
+  </nav>
+</aside>
+
+<style>
+  .songket-rail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--rail-w);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #c89f4e;
+    background-image: url('/plates/songket-rail-tile.png');
+    background-repeat: repeat-y;
+    background-size: 100% auto;
+    background-position: top center;
+    border-right: 1px solid #7c581c;
+    box-shadow: 2px 0 18px rgba(10, 2, 4, 0.45);
+  }
+
+  .songket-rail::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(124, 88, 28, 0.14) 0%,
+      rgba(229, 197, 121, 0.22) 26%,
+      rgba(229, 197, 121, 0.22) 74%,
+      rgba(110, 74, 22, 0.28) 100%
+    );
+    pointer-events: none;
+  }
+
+  .rail-nav {
+    position: relative;
+    z-index: 2;
+    height: min(88dvh, 720px);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 16px;
+  }
+
+  .rail-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 64px;
+    padding-block: 10px;
+    text-decoration: none;
+    color: var(--ink-burgundy);
+    opacity: 0.72;
+    transition: opacity 0.22s var(--ease-ui);
+  }
+
+  .rail-link:hover,
+  .rail-link:focus-visible {
+    opacity: 1;
+  }
+
+  .rail-link.is-active {
+    opacity: 1;
+  }
+
+  .rail-label {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-family: var(--font-ui);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1;
+    white-space: nowrap;
+    padding: 6px 3px;
+    background: rgba(233, 204, 134, 0.66);
+    border-radius: 1px;
+  }
+
+  .rail-link.is-active .rail-label {
+    background: rgba(244, 220, 158, 0.88);
+  }
+
+  .rail-bar {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 4px;
+    height: 0;
+    transform: translateY(-50%);
+    background: var(--bg-oxblood);
+    transition: height 0.28s var(--ease-ui);
+  }
+
+  .rail-link.is-active .rail-bar {
+    height: 52px;
+  }
+
+  @media (min-width: 960px) {
+    .rail-label {
+      font-size: 0.74rem;
+      letter-spacing: 0.18em;
+      padding: 8px 5px;
+    }
+    .rail-bar {
+      width: 5px;
+    }
+    .rail-link.is-active .rail-bar {
+      height: 62px;
+    }
+  }
+</style>

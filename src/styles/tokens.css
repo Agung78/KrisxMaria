@@ -1,0 +1,41 @@
+:root {
+  /* Palette — grounded in Maria & Chris's physical Balinese burgundy & gold card */
+  --bg-oxblood: #2a0b10;
+  --bg-oxblood-deep: #1e070b;
+  --bg-burgundy: #4a141c;
+  --bg-burgundy-plate: #3a0f16;
+  --bg-ivory: #f6efe1;
+  --bg-ivory-warm: #ede3cf;
+
+  --ink-champagne: #f3e7d2;
+  --ink-ivory: #f8f1e4;
+  --ink-burgundy: #360e14;
+  --ink-muted-dark: #d2b892;
+  --ink-muted-light: #6b3a40;
+
+  --gold-foil: #d4ae5e;
+  --gold-bright: #e4c47a;
+  --gold-deep: #9e762e;
+  --gold-shadow: #6e4e18;
+  --hairline-gold: rgba(212, 174, 94, 0.34);
+  --hairline-gold-strong: rgba(212, 174, 94, 0.62);
+  --hairline-burgundy: rgba(54, 14, 20, 0.2);
+
+  /* Typography — self-hosted via @fontsource */
+  --font-display: 'Bodoni Moda Variable', 'Bodoni Moda', Georgia, serif;
+  --font-body: 'Baskervville', Georgia, serif;
+  --font-ui: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, sans-serif;
+
+  /* Persistent woven Songket spine geometry */
+  --rail-w: 44px;
+
+  /* Motion */
+  --ease-gate: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 960px) {
+  :root {
+    --rail-w: 68px;
+  }
+}

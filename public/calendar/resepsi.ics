@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Maria & Chris Wedding//ID
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:maria-chris-resepsi-20270208@krisxmaria
+DTSTAMP:20261231T120000Z
+DTSTART:20270208T100000Z
+DTEND:20270208T130000Z
+SUMMARY:Resepsi Pernikahan — Maria & Chris
+DESCRIPTION:Resepsi Pernikahan Maria Jayanti Ginting & Christopher Pelayo Harsamto (18.00 - 21.00 WITA).
+LOCATION:Taman Prakerti Bhuana\, Jl. Gn. Agung No. 168\, Beng\, Kec. Gianyar\, Kab. Gianyar\, Bali
+STATUS:CONFIRMED
+END:VEVENT
+END:VCALENDAR

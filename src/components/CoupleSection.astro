@@ -1,0 +1,204 @@
+---
+import { Image } from 'astro:assets';
+import { WEDDING } from '../data/wedding';
+import coupleSeated from '../assets/photos/couple-seated.png';
+---
+
+<section id="mempelai" class="couple-section damask-surface" aria-labelledby="mempelai-heading">
+  <div class="section-inner couple-inner">
+    <div class="crest-wrap">
+      <img
+        src="/plates/balinese-crest.png"
+        alt="Lambang ukiran Bali Maria & Chris"
+        class="balinese-crest"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+
+    <h2 id="mempelai-heading" class="sr-only">Mempelai & Keluarga Besar</h2>
+
+    <p class="opening-verse">{WEDDING.openingVerse}</p>
+
+    <div class="couple-layout">
+      <figure class="portrait-plate">
+        <div class="portrait-frame">
+          <Image
+            src={coupleSeated}
+            alt={WEDDING.portraits[1].alt}
+            widths={[480, 760, 1024]}
+            sizes="(min-width: 960px) 420px, 86vw"
+            class="portrait-img"
+            loading="lazy"
+          />
+        </div>
+      </figure>
+
+      <div class="couple-names-col">
+        <article class="person-block">
+          <h3 class="person-name">{WEDDING.bride.fullName}</h3>
+          <p class="person-lineage">
+            {WEDDING.bride.lineageLabel}<br />
+            <strong>{WEDDING.bride.father}</strong><br />
+            &amp; <strong>{WEDDING.bride.mother}</strong>
+          </p>
+        </article>
+
+        <div class="ampersand-divider" aria-hidden="true">
+          <span class="amp-line"></span>
+          <span class="amp-glyph">&amp;</span>
+          <span class="amp-line"></span>
+        </div>
+
+        <article class="person-block">
+          <h3 class="person-name">{WEDDING.groom.fullName}</h3>
+          <p class="person-lineage">
+            {WEDDING.groom.lineageLabel}<br />
+            <strong>{WEDDING.groom.father}</strong><br />
+            &amp; <strong>{WEDDING.groom.mother}</strong>
+          </p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .couple-section {
+    padding-block: clamp(56px, 9vw, 96px);
+    border-top: 1px solid var(--hairline-gold);
+  }
+
+  .couple-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .crest-wrap {
+    margin-bottom: 22px;
+  }
+
+  .balinese-crest {
+    width: clamp(190px, 48vw, 270px);
+    height: auto;
+    filter: drop-shadow(0 8px 20px rgba(10, 2, 4, 0.55));
+  }
+
+  .opening-verse {
+    margin: 0 0 clamp(32px, 5vw, 52px);
+    max-width: 56ch;
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 3.6vw, 1.15rem);
+    line-height: 1.75;
+    color: var(--ink-champagne);
+    text-wrap: pretty;
+  }
+
+  .couple-layout {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    align-items: center;
+  }
+
+  .portrait-plate {
+    margin: 0 auto;
+    width: min(100%, 380px);
+  }
+
+  .portrait-frame {
+    padding: 8px;
+    border: 1px solid var(--hairline-gold-strong);
+    background: rgba(24, 6, 9, 0.55);
+    box-shadow: 0 18px 46px rgba(10, 2, 4, 0.58);
+  }
+
+  .portrait-img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: 50% 16%;
+  }
+
+  .couple-names-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .person-block {
+    max-width: 38ch;
+  }
+
+  .person-name {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.85rem, 6.4vw, 2.65rem);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    color: var(--gold-bright);
+    text-wrap: balance;
+  }
+
+  .person-lineage {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.98rem;
+    line-height: 1.7;
+    color: var(--ink-muted-dark);
+  }
+
+  .person-lineage strong {
+    font-weight: 400;
+    color: var(--ink-ivory);
+  }
+
+  .ampersand-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: min(100%, 220px);
+  }
+
+  .amp-line {
+    flex: 1;
+    height: 1px;
+    background: var(--hairline-gold-strong);
+  }
+
+  .amp-glyph {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--gold-foil);
+  }
+
+  @media (min-width: 960px) {
+    .couple-layout {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 64px;
+      text-align: left;
+    }
+
+    .portrait-plate {
+      margin: 0;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .couple-names-col {
+      align-items: flex-start;
+      gap: 24px;
+    }
+
+    .ampersand-divider {
+      width: min(100%, 280px);
+    }
+  }
+</style>

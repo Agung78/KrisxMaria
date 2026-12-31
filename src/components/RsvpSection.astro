@@ -1,0 +1,413 @@
+---
+---
+
+<section id="rsvp" class="rsvp-section" aria-labelledby="rsvp-heading">
+  <div class="section-inner rsvp-grid">
+    <!-- Engraved RSVP & Ucapan form -->
+    <div class="rsvp-form-col">
+      <h2 id="rsvp-heading" class="rsvp-title">Konfirmasi Kehadiran &amp; Ucapan</h2>
+      <p class="rsvp-intro">
+        Mohon konfirmasi kehadiran Anda dan tuliskan doa restu untuk Maria &amp; Chris.
+      </p>
+
+      <form id="rsvp-form" class="rsvp-form" novalidate>
+        <!-- Honeypot anti-spam -->
+        <div class="sr-only" aria-hidden="true">
+          <label for="rsvp-website">Jangan isi kolom ini</label>
+          <input id="rsvp-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="field-group">
+          <label for="rsvp-name" class="field-label">Nama Lengkap</label>
+          <input
+            id="rsvp-name"
+            name="guest_name"
+            type="text"
+            required
+            maxlength="120"
+            placeholder="Contoh: Bapak Budi &amp; Ibu Sari"
+            class="field-input"
+            autocomplete="name"
+          />
+        </div>
+
+        <fieldset class="field-group field-fieldset">
+          <legend class="field-label">Kehadiran</legend>
+          <div class="seg-grid">
+            <label class="seg-option">
+              <input type="radio" name="attendance" value="hadir" checked />
+              <span>Hadir</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="attendance" value="tidak_hadir" />
+              <span>Tidak Hadir</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="attendance" value="ragu" />
+              <span>Masih Ragu</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div id="attending-fields" class="attending-fields">
+          <div class="field-group">
+            <label for="rsvp-count" class="field-label">Jumlah Tamu</label>
+            <select id="rsvp-count" name="guest_count" class="field-input">
+              <option value="1">1 Orang</option>
+              <option value="2" selected>2 Orang</option>
+              <option value="3">3 Orang</option>
+              <option value="4">4 Orang</option>
+              <option value="5">5 Orang</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="rsvp-event" class="field-label">Acara yang Dihadiri</label>
+            <select id="rsvp-event" name="event_choice" class="field-input">
+              <option value="keduanya" selected>Sakramen &amp; Resepsi</option>
+              <option value="sakramen">Sakramen Perkawinan (11.00 WITA)</option>
+              <option value="resepsi">Resepsi Pernikahan (18.00 WITA)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="rsvp-message" class="field-label">Ucapan &amp; Doa Restu</label>
+          <textarea
+            id="rsvp-message"
+            name="message"
+            rows="4"
+            maxlength="500"
+            placeholder="Tuliskan doa dan ucapan terbaik untuk kedua mempelai..."
+            class="field-input field-textarea"
+          ></textarea>
+        </div>
+
+        <p id="rsvp-feedback" class="rsvp-feedback" role="status" aria-live="polite"></p>
+
+        <button id="rsvp-submit" type="submit" class="btn-gold rsvp-submit">
+          Kirim Konfirmasi &amp; Ucapan
+        </button>
+      </form>
+    </div>
+
+    <!-- Live Ucapan Wall -->
+    <div class="wishes-col">
+      <div class="wishes-header">
+        <h3 class="wishes-title">Doa Restu &amp; Ucapan</h3>
+        <div class="wishes-summary" aria-live="polite">
+          <span class="summary-item">
+            <strong id="stat-guests">0</strong> tamu hadir
+          </span>
+          <span class="summary-dot" aria-hidden="true">·</span>
+          <span class="summary-item">
+            <strong id="stat-wishes">0</strong> ucapan
+          </span>
+        </div>
+      </div>
+
+      <div id="wishes-list" class="wishes-list">
+        <p class="wishes-empty">Memuat doa restu...</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .rsvp-section {
+    background-color: var(--bg-oxblood);
+    background-image: radial-gradient(
+      circle at 18% 12%,
+      rgba(74, 20, 28, 0.5),
+      transparent 52%
+    );
+    padding-block: clamp(56px, 8vw, 96px);
+  }
+
+  .rsvp-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+    align-items: start;
+  }
+
+  .rsvp-title {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(2rem, 7vw, 2.9rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--gold-bright);
+    text-wrap: balance;
+  }
+
+  .rsvp-intro {
+    margin: 0 0 26px;
+    max-width: 48ch;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--ink-muted-dark);
+  }
+
+  .rsvp-form {
+    padding: clamp(20px, 4vw, 30px);
+    border: 1px solid var(--hairline-gold-strong);
+    background: rgba(58, 15, 22, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .field-fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .field-label {
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ink-champagne);
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border: 1px solid var(--hairline-gold);
+    border-radius: 2px;
+    background: rgba(30, 7, 11, 0.82);
+    color: var(--ink-ivory);
+    font-family: var(--font-ui);
+    font-size: 0.95rem;
+    transition: border-color 0.2s var(--ease-ui);
+  }
+
+  .field-input::placeholder {
+    color: rgba(232, 210, 174, 0.78);
+  }
+
+  .field-input:focus {
+    outline: none;
+    border-color: var(--gold-bright);
+  }
+
+  .field-textarea {
+    resize: vertical;
+    min-height: 108px;
+    line-height: 1.55;
+  }
+
+  .seg-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .seg-option {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .seg-option input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .seg-option span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 6px;
+    text-align: center;
+    border: 1px solid var(--hairline-gold);
+    border-radius: 2px;
+    background: rgba(30, 7, 11, 0.72);
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink-champagne);
+    transition:
+      background-color 0.2s var(--ease-ui),
+      color 0.2s var(--ease-ui),
+      border-color 0.2s var(--ease-ui);
+  }
+
+  .seg-option input:checked + span {
+    background: var(--gold-foil);
+    border-color: var(--gold-bright);
+    color: var(--ink-burgundy);
+    font-weight: 600;
+  }
+
+  .seg-option input:focus-visible + span {
+    outline: 2px solid var(--gold-bright);
+    outline-offset: 2px;
+  }
+
+  .attending-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .attending-fields[hidden] {
+    display: none;
+  }
+
+  .rsvp-feedback {
+    margin: 0;
+    min-height: 1.2em;
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  .rsvp-feedback.is-error {
+    color: #ffb8a8;
+  }
+
+  .rsvp-feedback.is-success {
+    color: var(--gold-bright);
+  }
+
+  .rsvp-submit {
+    width: 100%;
+  }
+
+  /* Live Ucapan wall */
+  .wishes-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .wishes-header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--hairline-gold-strong);
+  }
+
+  .wishes-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.55rem, 5vw, 2rem);
+    color: var(--ink-ivory);
+  }
+
+  .wishes-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    color: var(--ink-muted-dark);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wishes-summary strong {
+    color: var(--gold-bright);
+    font-weight: 600;
+  }
+
+  .wishes-list {
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 6px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wishes-empty {
+    margin: 0;
+    padding-block: 24px;
+    font-family: var(--font-body);
+    font-style: italic;
+    color: var(--ink-muted-dark);
+    text-wrap: pretty;
+  }
+
+  :global(.wish-entry) {
+    padding-block: 16px;
+    border-bottom: 1px solid var(--hairline-gold);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  :global(.wish-meta) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  :global(.wish-name) {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink-ivory);
+  }
+
+  :global(.wish-status) {
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 2px 8px;
+    border: 1px solid var(--hairline-gold-strong);
+    color: var(--gold-bright);
+    border-radius: 2px;
+  }
+
+  :global(.wish-status--tidak_hadir) {
+    color: var(--ink-muted-dark);
+    border-color: rgba(210, 184, 146, 0.3);
+  }
+
+  :global(.wish-message) {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: var(--ink-champagne);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  :global(.wish-time) {
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    color: rgba(210, 184, 146, 0.76);
+  }
+
+  @media (min-width: 640px) {
+    .attending-fields {
+      grid-template-columns: 126px minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 960px) {
+    .rsvp-grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 64px;
+    }
+  }
+</style>
