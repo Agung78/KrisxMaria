@@ -76,6 +76,7 @@ const maskId = `${idPrefix}-reveal`;
 <style>
   .calligraphy-wordmark {
     display: block;
+    max-width: 100%;
     height: auto;
   }
 
@@ -90,7 +91,7 @@ const maskId = `${idPrefix}-reveal`;
     stroke-linejoin: round;
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: reduce), print {
     .artwork {
       opacity: 1 !important;
     }

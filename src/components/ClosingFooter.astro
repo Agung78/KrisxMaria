@@ -121,12 +121,15 @@ import CalligraphyWordmark from './CalligraphyWordmark.astro';
   }
 
   .closing-monogram {
+    width: 100%;
+    max-width: 100%;
     display: flex;
     justify-content: center;
   }
 
-  .closing-wordmark {
-    width: clamp(168px, 42vw, 232px);
+  .closing-monogram :global(.closing-wordmark) {
+    width: clamp(184px, 46vw, 254px);
+    max-width: 100%;
     height: auto;
     filter: drop-shadow(0 4px 14px rgba(8, 2, 4, 0.58));
   }

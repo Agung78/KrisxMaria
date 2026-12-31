@@ -279,13 +279,16 @@ import CalligraphyWordmark from './CalligraphyWordmark.astro';
   }
 
   .couple-display {
+    max-width: 100%;
     margin: 0;
     line-height: 0;
   }
 
-  .couple-wordmark {
-    width: clamp(210px, 58vw, 300px);
+  .couple-display :global(.couple-wordmark) {
+    width: clamp(230px, 64vw, 330px);
+    max-width: 100%;
     height: auto;
+    margin-left: -4%;
     filter: drop-shadow(0 4px 14px rgba(8, 2, 4, 0.58));
   }
 
@@ -529,8 +532,8 @@ import CalligraphyWordmark from './CalligraphyWordmark.astro';
       order: 1;
     }
 
-    .couple-wordmark {
-      width: clamp(250px, 25vw, 330px);
+    .couple-display :global(.couple-wordmark) {
+      width: clamp(275px, 27vw, 360px);
     }
 
     .arch-stage {

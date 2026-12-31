@@ -554,13 +554,16 @@ import CalligraphyWordmark from './CalligraphyWordmark.astro';
   }
 
   .gate-title {
-    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    margin: -4px 0;
     display: flex;
     justify-content: center;
   }
 
-  .gate-wordmark {
-    width: clamp(168px, 46vw, 224px);
+  .gate-title :global(.gate-wordmark) {
+    width: clamp(184px, 50vw, 244px);
+    max-width: 100%;
     height: auto;
     filter: drop-shadow(0 4px 12px rgba(8, 2, 4, 0.58));
   }
@@ -623,8 +626,8 @@ import CalligraphyWordmark from './CalligraphyWordmark.astro';
       gap: 3px;
     }
 
-    .gate-wordmark {
-      width: clamp(132px, 28vw, 176px);
+    .gate-title :global(.gate-wordmark) {
+      width: clamp(144px, 30vw, 192px);
     }
 
     .gate-meta {
@@ -682,8 +685,8 @@ import CalligraphyWordmark from './CalligraphyWordmark.astro';
       padding: 20px 36px 22px;
       width: min(100%, 510px);
     }
-    .gate-wordmark {
-      width: clamp(200px, 22vw, 252px);
+    .gate-title :global(.gate-wordmark) {
+      width: clamp(220px, 24vw, 276px);
     }
   }
 

@@ -1,0 +1,690 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Kelola Tamu & Tautan Undangan — Maria & Chris"
+  description="Buat dan salin tautan undangan personal Maria & Chris dengan cepat."
+  lockGate={false}
+  noindex={true}
+>
+  <main id="main-content" class="contact-page damask-surface">
+    <div class="contact-shell">
+      <header class="contact-header">
+        <a href="/" class="back-link m-line">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M19 12H5"></path>
+            <path d="m11 18-6-6 6-6"></path>
+          </svg>
+          <span>Lihat Undangan</span>
+        </a>
+        <h1 class="contact-title">Daftar Tamu &amp; Tautan</h1>
+        <p class="contact-subtitle">
+          Masukkan nama tamu untuk membuat tautan undangan personal secara otomatis, lalu salin
+          atau kirim langsung lewat WhatsApp.
+        </p>
+      </header>
+
+      <section class="panel-card" aria-labelledby="add-guest-heading">
+        <svg class="corner-tick corner-tick--tl" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M1 13V1h12" stroke="currentColor" stroke-width="1.25"></path>
+          <circle cx="4" cy="4" r="1" fill="currentColor"></circle>
+        </svg>
+        <svg class="corner-tick corner-tick--tr" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M13 13V1H1" stroke="currentColor" stroke-width="1.25"></path>
+          <circle cx="10" cy="4" r="1" fill="currentColor"></circle>
+        </svg>
+        <svg class="corner-tick corner-tick--bl" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M1 1v12h12" stroke="currentColor" stroke-width="1.25"></path>
+          <circle cx="4" cy="10" r="1" fill="currentColor"></circle>
+        </svg>
+        <svg class="corner-tick corner-tick--br" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M13 1v12H1" stroke="currentColor" stroke-width="1.25"></path>
+          <circle cx="10" cy="10" r="1" fill="currentColor"></circle>
+        </svg>
+
+        <h2 id="add-guest-heading" class="panel-heading">Tambah Tamu</h2>
+        <form id="add-guest-form" class="guest-form">
+          <div class="field-group">
+            <label for="guest-name-input" class="field-label">Nama Tamu</label>
+            <input
+              id="guest-name-input"
+              name="guestName"
+              type="text"
+              required
+              maxlength="80"
+              autocomplete="off"
+              placeholder="Bapak Budi & Ibu Sari"
+              class="field-control"
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="guest-phone-input" class="field-label">Nomor WhatsApp (Opsional)</label>
+            <input
+              id="guest-phone-input"
+              name="guestPhone"
+              type="tel"
+              inputmode="tel"
+              autocomplete="off"
+              placeholder="08123456789 (opsional, untuk langsung buka WA)"
+              class="field-control"
+            />
+          </div>
+
+          <button type="submit" class="btn-gold form-submit">
+            <span>Tambah Tamu</span>
+          </button>
+        </form>
+
+        <details class="bulk-details">
+          <summary class="details-summary">Tambah Banyak Sekaligus</summary>
+          <div class="details-body">
+            <label for="bulk-names-input" class="field-label">
+              Satu nama tamu per baris (maks. 80 karakter per nama)
+            </label>
+            <textarea
+              id="bulk-names-input"
+              rows="4"
+              placeholder="Bapak Budi & Ibu Sari&#10;Keluarga Besar Santoso&#10;Sinta & Partner"
+              class="field-control field-textarea"
+            ></textarea>
+            <button type="button" id="bulk-add-btn" class="btn-outline-gold details-action">
+              <span>Tambahkan Semua</span>
+            </button>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel-card template-panel" aria-label="Template pesan WhatsApp">
+        <details class="template-details">
+          <summary class="details-summary">Template Pesan WhatsApp</summary>
+          <div class="details-body">
+            <label for="wa-template-input" class="field-label">
+              Gunakan <code>&#123;nama&#125;</code> untuk nama tamu dan <code>&#123;link&#125;</code> untuk tautan undangan
+            </label>
+            <textarea
+              id="wa-template-input"
+              rows="8"
+              class="field-control field-textarea"
+            ></textarea>
+            <div class="template-actions">
+              <button type="button" id="reset-template-btn" class="btn-outline-gold">
+                <span>Reset Template</span>
+              </button>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel-card list-panel" aria-labelledby="guest-list-heading">
+        <div class="list-header">
+          <h2 id="guest-list-heading" class="panel-heading">Daftar Tamu</h2>
+          <div class="stats-bar" aria-live="polite">
+            <span id="sync-status" class="sync-pill">Memuat...</span>
+            <span class="stat-pill">Total: <strong id="stat-total">0</strong></span>
+            <span class="stat-pill">Terkirim: <strong id="stat-sent">0</strong></span>
+            <span class="stat-pill">Belum: <strong id="stat-pending">0</strong></span>
+          </div>
+        </div>
+
+        <div class="list-controls">
+          <div class="filter-pills" role="group" aria-label="Filter status pengiriman">
+            <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">
+              Semua
+            </button>
+            <button type="button" class="filter-pill" data-filter="pending" aria-pressed="false">
+              Belum
+            </button>
+            <button type="button" class="filter-pill" data-filter="sent" aria-pressed="false">
+              Terkirim
+            </button>
+          </div>
+
+          <input
+            id="guest-search-input"
+            type="search"
+            placeholder="Cari nama atau nomor..."
+            aria-label="Cari nama atau nomor tamu"
+            class="field-control search-control"
+          />
+        </div>
+
+        <div class="utility-actions">
+          <button type="button" id="refresh-contacts-btn" class="btn-outline-gold">
+            <span>Muat Ulang</span>
+          </button>
+          <button type="button" id="copy-all-links-btn" class="btn-outline-gold" disabled>
+            <span>Salin Semua Link</span>
+          </button>
+          <button type="button" id="clear-all-btn" class="btn-ghost-danger" disabled>
+            <span>Hapus Semua</span>
+          </button>
+        </div>
+
+        <p id="guest-empty" class="guest-empty">Memuat daftar tamu...</p>
+        <ul id="guest-list" class="guest-list"></ul>
+      </section>
+    </div>
+
+    <div id="contact-toast" class="contact-toast" role="status" aria-live="polite"></div>
+  </main>
+</BaseLayout>
+
+<script>
+  import { initContactManager } from '../scripts/contact';
+  initContactManager();
+</script>
+
+<style>
+  .contact-page {
+    min-height: 100svh;
+    padding: max(28px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+      max(88px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+
+  .contact-shell {
+    width: min(100%, 840px);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .contact-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 6px;
+  }
+
+  .back-link {
+    min-height: 44px;
+    color: var(--gold-bright);
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  .contact-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 5.2vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--ink-ivory);
+  }
+
+  .contact-subtitle {
+    margin: 0;
+    max-width: 60ch;
+    font-family: var(--font-body);
+    font-size: var(--type-body-sm);
+    color: var(--ink-muted-dark);
+  }
+
+  .panel-card {
+    position: relative;
+    padding: clamp(20px, 4vw, 30px);
+    background: linear-gradient(
+      180deg,
+      rgba(36, 9, 13, 0.92) 0%,
+      rgba(26, 6, 10, 0.96) 100%
+    );
+    border: 1px solid var(--hairline-gold-strong);
+    box-shadow: var(--shadow-plate);
+  }
+
+  .corner-tick {
+    position: absolute;
+    color: var(--gold-bright);
+    opacity: 0.72;
+    pointer-events: none;
+  }
+  .corner-tick--tl {
+    top: 4px;
+    left: 4px;
+  }
+  .corner-tick--tr {
+    top: 4px;
+    right: 4px;
+  }
+  .corner-tick--bl {
+    bottom: 4px;
+    left: 4px;
+  }
+  .corner-tick--br {
+    bottom: 4px;
+    right: 4px;
+  }
+
+  .panel-heading {
+    margin: 0 0 14px;
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 3.2vw, 1.55rem);
+    font-weight: 500;
+    color: var(--gold-bright);
+  }
+
+  .guest-form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  @media (min-width: 680px) {
+    .guest-form {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+      align-items: end;
+    }
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .field-label {
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink-muted-dark);
+  }
+
+  .field-label code {
+    color: var(--gold-bright);
+    font-size: 0.82em;
+  }
+
+  .field-control {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--hairline-gold);
+    border-radius: 2px;
+    background: rgba(18, 4, 7, 0.72);
+    color: var(--ink-ivory);
+    font-family: var(--font-ui);
+    font-size: 0.94rem;
+    transition: border-color var(--dur-fast) var(--ease-ui);
+  }
+
+  .field-control::placeholder {
+    color: rgba(210, 184, 146, 0.56);
+  }
+
+  .field-control:focus-visible {
+    outline: 2px solid var(--gold-bright);
+    outline-offset: 1px;
+    border-color: var(--gold-bright);
+  }
+
+  .field-textarea {
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .form-submit {
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
+  .bulk-details {
+    margin-top: 16px;
+    border-top: 1px solid var(--hairline-gold);
+    padding-top: 12px;
+  }
+
+  .template-panel {
+    padding-block: 14px;
+  }
+
+  .details-summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--gold-bright);
+    list-style: none;
+  }
+
+  .details-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .details-summary::before {
+    content: '+';
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-right: 8px;
+    border: 1px solid var(--hairline-gold);
+    border-radius: 2px;
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+
+  details[open] > .details-summary::before {
+    content: '−';
+  }
+
+  .details-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .details-action,
+  .template-actions {
+    align-self: flex-start;
+  }
+
+  .list-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .list-header .panel-heading {
+    margin-bottom: 0;
+  }
+
+  .stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border: 1px solid var(--hairline-gold);
+    border-radius: 2px;
+    background: rgba(18, 4, 7, 0.55);
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    color: var(--ink-muted-dark);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-pill strong {
+    color: var(--gold-bright);
+    font-weight: 600;
+  }
+
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border: 1px solid var(--hairline-gold);
+    border-radius: 2px;
+    background: rgba(18, 4, 7, 0.55);
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink-muted-dark);
+  }
+
+  .sync-pill.is-synced {
+    border-color: rgba(132, 200, 152, 0.62);
+    color: #c7f0d2;
+  }
+
+  .sync-pill.is-local {
+    border-color: rgba(212, 174, 94, 0.58);
+    color: var(--gold-bright);
+  }
+
+  .sync-pill.is-error {
+    border-color: rgba(235, 130, 130, 0.62);
+    color: #f4b6b6;
+  }
+
+  .list-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  @media (min-width: 640px) {
+    .list-controls {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-control {
+      max-width: 280px;
+    }
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-pill {
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--hairline-gold);
+    border-radius: 2px;
+    background: rgba(18, 4, 7, 0.5);
+    color: var(--ink-champagne);
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-ui),
+      color var(--dur-fast) var(--ease-ui),
+      border-color var(--dur-fast) var(--ease-ui);
+  }
+
+  .filter-pill.is-active {
+    background: var(--gold-foil);
+    border-color: var(--gold-bright);
+    color: var(--ink-burgundy);
+    font-weight: 600;
+  }
+
+  .utility-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .btn-ghost-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid rgba(235, 130, 130, 0.42);
+    border-radius: 2px;
+    background: transparent;
+    color: #f4b6b6;
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-ui),
+      border-color var(--dur-fast) var(--ease-ui);
+  }
+
+  .btn-ghost-danger:hover:not(:disabled) {
+    background: rgba(180, 48, 48, 0.24);
+    border-color: rgba(244, 182, 182, 0.72);
+  }
+
+  .btn-ghost-danger:disabled,
+  .btn-outline-gold:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .guest-empty {
+    margin: 12px 0 4px;
+    padding: 20px 16px;
+    text-align: center;
+    border: 1px dashed var(--hairline-gold);
+    color: var(--ink-muted-dark);
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+  }
+
+  .guest-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  :global(.guest-card) {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--hairline-gold);
+    border-radius: 2px;
+    background: rgba(18, 4, 7, 0.56);
+    min-width: 0;
+  }
+
+  :global(.guest-card.is-sent) {
+    border-color: rgba(132, 200, 152, 0.52);
+  }
+
+  :global(.guest-card-top) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  :global(.guest-meta) {
+    min-width: 0;
+  }
+
+  :global(.guest-name) {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--ink-ivory);
+    overflow-wrap: anywhere;
+  }
+
+  :global(.guest-phone) {
+    margin: 2px 0 0;
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    color: var(--ink-muted-dark);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(.status-badge) {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid var(--hairline-gold);
+    border-radius: 2px;
+    background: rgba(212, 174, 94, 0.14);
+    color: var(--gold-bright);
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  :global(.status-badge.is-sent) {
+    border-color: rgba(132, 200, 152, 0.68);
+    background: rgba(45, 118, 72, 0.28);
+    color: #c7f0d2;
+  }
+
+  :global(.guest-url) {
+    padding: 8px 10px;
+    border: 1px solid rgba(212, 174, 94, 0.22);
+    border-radius: 2px;
+    background: rgba(10, 2, 4, 0.5);
+    color: var(--ink-muted-dark);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    user-select: all;
+  }
+
+  :global(.guest-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  :global(.guest-action-btn) {
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 0.82rem;
+  }
+
+  .contact-toast {
+    position: fixed;
+    left: 50%;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    z-index: 60;
+    transform: translate(-50%, 16px);
+    opacity: 0;
+    pointer-events: none;
+    max-width: calc(100vw - 32px);
+    padding: 10px 18px;
+    border: 1px solid var(--gold-bright);
+    border-radius: 2px;
+    background: var(--bg-oxblood-deep);
+    color: var(--ink-ivory);
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    box-shadow: var(--shadow-plate);
+    transition:
+      opacity var(--dur-state) var(--ease-ui),
+      transform var(--dur-state) var(--ease-ui);
+  }
+
+  .contact-toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+</style>

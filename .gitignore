@@ -7,6 +7,7 @@ dist/
 .env.*
 !.env.example
 .dev-rsvps.json
+.dev-contacts.json
 .DS_Store
 
 # impeccable-ignore-start
