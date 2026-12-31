@@ -7,6 +7,7 @@ import CoupleSection from '../components/CoupleSection.astro';
 import EventsSection from '../components/EventsSection.astro';
 import RsvpSection from '../components/RsvpSection.astro';
 import ClosingFooter from '../components/ClosingFooter.astro';
+import PortraitLightbox from '../components/PortraitLightbox.astro';
 ---
 
 <BaseLayout>
@@ -21,9 +22,16 @@ import ClosingFooter from '../components/ClosingFooter.astro';
     <RsvpSection />
     <ClosingFooter />
   </main>
+
+  <PortraitLightbox />
 </BaseLayout>
 
 <script>
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!prefersReducedMotion) {
+    document.documentElement.classList.add('motion-ready');
+  }
+
   // 1. Safe ?to= personalized guest greeting (plain textContent only — zero XSS)
   const params = new URLSearchParams(window.location.search);
   const rawGuest = params.get('to');
@@ -39,20 +47,38 @@ import ClosingFooter from '../components/ClosingFooter.astro';
     rsvpNameInput.value = guestName;
   }
 
-  // 2. Signature Candi Bentar gate open / replay interaction
+  // 2. Signature Candi Bentar 3D gate-fold open / replay + ceremonial opening stagger
   const gate = document.getElementById('sampul');
   const openBtn = document.getElementById('open-gate-btn');
   const replayBtn = document.getElementById('replay-gate-btn');
+  const openingSpread = document.getElementById('sampul-dalam');
 
-  function openGate() {
+  let revealTimer: number | undefined;
+
+  function revealOpening(immediate = false) {
+    if (!openingSpread) return;
+    if (revealTimer) {
+      window.clearTimeout(revealTimer);
+      revealTimer = undefined;
+    }
+    if (immediate || prefersReducedMotion) {
+      openingSpread.classList.add('is-revealed');
+      return;
+    }
+    revealTimer = window.setTimeout(() => {
+      openingSpread.classList.add('is-revealed');
+    }, 140);
+  }
+
+  function openGate(immediate = false) {
     if (!gate) return;
     gate.classList.add('is-open');
     document.body.classList.remove('gate-locked');
     gate.setAttribute('aria-hidden', 'true');
-    const target = document.getElementById('sampul-dalam');
-    if (target) {
-      target.setAttribute('tabindex', '-1');
-      target.focus({ preventScroll: true });
+    revealOpening(immediate);
+    if (openingSpread) {
+      openingSpread.setAttribute('tabindex', '-1');
+      openingSpread.focus({ preventScroll: true });
     }
   }
 
@@ -62,15 +88,18 @@ import ClosingFooter from '../components/ClosingFooter.astro';
     gate.classList.remove('is-open');
     gate.removeAttribute('aria-hidden');
     document.body.classList.add('gate-locked');
+    if (openingSpread && !prefersReducedMotion) {
+      openingSpread.classList.remove('is-revealed');
+    }
     openBtn?.focus({ preventScroll: true });
   }
 
-  openBtn?.addEventListener('click', openGate);
+  openBtn?.addEventListener('click', () => openGate(false));
   replayBtn?.addEventListener('click', closeGate);
 
   // Allow jumping straight inside if user navigated directly with a section hash
   if (window.location.hash && window.location.hash !== '#sampul') {
-    openGate();
+    openGate(true);
     const hashTarget = document.getElementById(window.location.hash.slice(1));
     if (hashTarget) {
       requestAnimationFrame(() => {
@@ -79,7 +108,32 @@ import ClosingFooter from '../components/ClosingFooter.astro';
     }
   }
 
-  // 3. Persistent woven Songket spine active chapter tracking
+  // 3. Songket spine continuous scroll progress fallback (for browsers without animation-timeline: scroll())
+  if (!CSS.supports('animation-timeline: scroll(root)') && !prefersReducedMotion) {
+    let ticking = false;
+    const syncScrollProgress = () => {
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      document.documentElement.style.setProperty('--scroll-p', progress.toFixed(4));
+      ticking = false;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(syncScrollProgress);
+        }
+      },
+      { passive: true },
+    );
+    syncScrollProgress();
+  }
+
+  // 4. Persistent woven Songket spine active chapter tracking
   const railLinks = Array.from(
     document.querySelectorAll<HTMLAnchorElement>('[data-rail-link]'),
   );
@@ -117,7 +171,44 @@ import ClosingFooter from '../components/ClosingFooter.astro';
     for (const sec of sections) observer.observe(sec);
   }
 
-  // 4. Live WITA countdown to Senin, 8 Februari 2027 11.00 WITA
+  // 5. Quiet editorial reveal observer (never traps content invisible)
+  const revealEls = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+
+  function markInViewport() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    for (const el of revealEls) {
+      if (el.classList.contains('is-in')) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh * 1.02) {
+        el.classList.add('is-in');
+      }
+    }
+  }
+
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+    for (const el of revealEls) el.classList.add('is-in');
+  } else {
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            revealObserver.unobserve(entry.target);
+          }
+        }
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -6% 0px',
+      },
+    );
+
+    for (const el of revealEls) revealObserver.observe(el);
+    requestAnimationFrame(markInViewport);
+    window.setTimeout(markInViewport, 1400);
+  }
+
+  // 6. Live WITA countdown with subtle tick pulse on changing digits
   const countdownEl = document.getElementById('countdown');
   const targetIso = countdownEl?.dataset.target || '2027-02-08T11:00:00+08:00';
   const targetMs = Date.parse(targetIso);
@@ -126,6 +217,17 @@ import ClosingFooter from '../components/ClosingFooter.astro';
   const cdHours = countdownEl?.querySelector<HTMLElement>('[data-cd="hours"]');
   const cdMinutes = countdownEl?.querySelector<HTMLElement>('[data-cd="minutes"]');
   const cdSeconds = countdownEl?.querySelector<HTMLElement>('[data-cd="seconds"]');
+  let hasCountdownRun = false;
+
+  function setCountdownUnit(el: HTMLElement | null | undefined, next: string) {
+    if (!el) return;
+    if (el.textContent === next) return;
+    el.textContent = next;
+    if (hasCountdownRun && !prefersReducedMotion) {
+      el.classList.add('is-ticking');
+      window.setTimeout(() => el.classList.remove('is-ticking'), 190);
+    }
+  }
 
   function updateCountdown() {
     if (!countdownEl || Number.isNaN(targetMs)) return;
@@ -135,21 +237,123 @@ import ClosingFooter from '../components/ClosingFooter.astro';
       countdownEl.textContent = 'Hari Bahagia Telah Tiba';
       return;
     }
-    const days = Math.floor(diff / 86_400_000);
-    const hours = Math.floor((diff % 86_400_000) / 3_600_000);
-    const minutes = Math.floor((diff % 3_600_000) / 60_000);
-    const seconds = Math.floor((diff % 60_000) / 1_000);
+    const days = String(Math.floor(diff / 86_400_000)).padStart(2, '0');
+    const hours = String(Math.floor((diff % 86_400_000) / 3_600_000)).padStart(2, '0');
+    const minutes = String(Math.floor((diff % 3_600_000) / 60_000)).padStart(2, '0');
+    const seconds = String(Math.floor((diff % 60_000) / 1_000)).padStart(2, '0');
 
-    if (cdDays) cdDays.textContent = String(days).padStart(2, '0');
-    if (cdHours) cdHours.textContent = String(hours).padStart(2, '0');
-    if (cdMinutes) cdMinutes.textContent = String(minutes).padStart(2, '0');
-    if (cdSeconds) cdSeconds.textContent = String(seconds).padStart(2, '0');
+    setCountdownUnit(cdDays, days);
+    setCountdownUnit(cdHours, hours);
+    setCountdownUnit(cdMinutes, minutes);
+    setCountdownUnit(cdSeconds, seconds);
+    hasCountdownRun = true;
   }
 
   updateCountdown();
   window.setInterval(updateCountdown, 1000);
 
-  // 5. Live RSVP & Ucapan wall (Astro serverless /api/rsvp + Neon Postgres)
+  // 7. Copy Venue Address buttons (Clipboard API + safe fallback, honest error state)
+  async function copyText(value: string): Promise<boolean> {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(value);
+        return true;
+      } catch {
+        // Fall through to execCommand fallback
+      }
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-address]').forEach((btn) => {
+    let resetTimer: number | undefined;
+    btn.addEventListener('click', async () => {
+      const addr = btn.dataset.copyAddress || '';
+      const defaultLabel = btn.dataset.copyLabel || 'Salin Alamat';
+      const labelEl = btn.querySelector<HTMLElement>('.copy-addr-text');
+      const statusEl = btn.nextElementSibling as HTMLElement | null;
+
+      if (!addr) return;
+      const ok = await copyText(addr);
+
+      if (resetTimer) window.clearTimeout(resetTimer);
+      if (ok) {
+        btn.classList.add('is-copied');
+        if (labelEl) labelEl.textContent = 'Tersalin';
+        if (statusEl && statusEl.hasAttribute('data-copy-status')) {
+          statusEl.textContent = 'Alamat disalin ke papan klip.';
+        }
+      } else {
+        btn.classList.remove('is-copied');
+        if (labelEl) labelEl.textContent = 'Gagal menyalin';
+        if (statusEl && statusEl.hasAttribute('data-copy-status')) {
+          statusEl.textContent = 'Tidak dapat menyalin alamat secara otomatis.';
+        }
+      }
+
+      resetTimer = window.setTimeout(() => {
+        btn.classList.remove('is-copied');
+        if (labelEl) labelEl.textContent = defaultLabel;
+        if (statusEl && statusEl.hasAttribute('data-copy-status')) {
+          statusEl.textContent = '';
+        }
+      }, 2200);
+    });
+  });
+
+  // 8. Native Portrait Lightbox dialog
+  const lightbox = document.getElementById('portrait-lightbox') as HTMLDialogElement | null;
+  const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+  const lightboxCaption = document.getElementById('lightbox-caption');
+  const lightboxClose = document.getElementById('lightbox-close');
+  let lastTrigger: HTMLElement | null = null;
+
+  document.querySelectorAll<HTMLButtonElement>('[data-lightbox-trigger]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      if (!lightbox || !lightboxImg) return;
+      const innerImg = trigger.querySelector('img');
+      if (!innerImg) return;
+      const src = innerImg.currentSrc || innerImg.src;
+      const caption = trigger.dataset.lightboxCaption || innerImg.alt || '';
+      lightboxImg.src = src;
+      lightboxImg.alt = caption;
+      if (lightboxCaption) lightboxCaption.textContent = caption;
+      lastTrigger = trigger;
+      lightbox.showModal();
+      lightboxClose?.focus({ preventScroll: true });
+    });
+  });
+
+  lightboxClose?.addEventListener('click', () => {
+    lightbox?.close();
+  });
+
+  lightbox?.addEventListener('click', (ev) => {
+    if (ev.target === lightbox) {
+      lightbox.close();
+    }
+  });
+
+  lightbox?.addEventListener('close', () => {
+    lastTrigger?.focus({ preventScroll: true });
+    lastTrigger = null;
+  });
+
+  // 9. Live RSVP & Ucapan wall (Astro serverless /api/rsvp + Neon Postgres)
   type RsvpEntry = {
     id: number;
     guest_name: string;
@@ -167,13 +371,25 @@ import ClosingFooter from '../components/ClosingFooter.astro';
     wishesCount: number;
   };
 
+  type WishFilter = 'all' | 'hadir' | 'with_message';
+
   const form = document.getElementById('rsvp-form') as HTMLFormElement | null;
   const submitBtn = document.getElementById('rsvp-submit') as HTMLButtonElement | null;
+  const submitLabel = submitBtn?.querySelector<HTMLElement>('.rsvp-submit-label');
   const feedbackEl = document.getElementById('rsvp-feedback');
   const attendingFields = document.getElementById('attending-fields');
+  const messageInput = document.getElementById('rsvp-message') as HTMLTextAreaElement | null;
+  const charCountEl = document.getElementById('rsvp-char-count');
   const wishesList = document.getElementById('wishes-list');
+  const wishesFilterBar = document.getElementById('wishes-filter');
   const statGuests = document.getElementById('stat-guests');
   const statWishes = document.getElementById('stat-wishes');
+
+  let allEntries: RsvpEntry[] = [];
+  let activeFilter: WishFilter = 'all';
+  let highlightEntryId: number | null = null;
+  let lastSummaryGuests: number | null = null;
+  let lastSummaryWishes: number | null = null;
 
   const ATTENDANCE_LABEL: Record<RsvpEntry['attendance'], string> = {
     hadir: 'Hadir',
@@ -214,10 +430,28 @@ import ClosingFooter from '../components/ClosingFooter.astro';
     if (kind === 'success') feedbackEl.classList.add('is-success');
   }
 
+  function syncCharCount() {
+    if (!messageInput || !charCountEl) return;
+    const len = messageInput.value.length;
+    charCountEl.textContent = `${len} / 500`;
+    charCountEl.classList.toggle('is-near-limit', len >= 440);
+  }
+  messageInput?.addEventListener('input', syncCharCount);
+  syncCharCount();
+
   function syncAttendanceFields() {
     if (!form || !attendingFields) return;
-    const selected = new FormData(form).get('attendance');
-    attendingFields.hidden = selected === 'tidak_hadir';
+    const checkedRadio = form.querySelector<HTMLInputElement>(
+      'input[name="attendance"]:checked',
+    );
+    const isNotAttending = checkedRadio?.value === 'tidak_hadir';
+    attendingFields.classList.toggle('is-collapsed', isNotAttending);
+    attendingFields.setAttribute('aria-hidden', String(isNotAttending));
+    attendingFields
+      .querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')
+      .forEach((ctrl) => {
+        ctrl.disabled = isNotAttending;
+      });
   }
 
   form?.querySelectorAll('input[name="attendance"]').forEach((radio) => {
@@ -225,28 +459,77 @@ import ClosingFooter from '../components/ClosingFooter.astro';
   });
   syncAttendanceFields();
 
-  function renderSummary(summary?: RsvpSummary) {
-    if (!summary) return;
-    if (statGuests) statGuests.textContent = String(summary.attendingGuests ?? 0);
-    if (statWishes) statWishes.textContent = String(summary.wishesCount ?? 0);
+  function bumpStat(el: HTMLElement | null, value: number, prev: number | null) {
+    if (!el) return;
+    el.textContent = String(value);
+    if (prev !== null && prev !== value && !prefersReducedMotion) {
+      el.classList.add('is-bumped');
+      window.setTimeout(() => el.classList.remove('is-bumped'), 260);
+    }
   }
 
-  function renderEntries(entries: RsvpEntry[]) {
+  function renderSummary(summary?: RsvpSummary) {
+    if (!summary) return;
+    const nextGuests = summary.attendingGuests ?? 0;
+    const nextWishes = summary.wishesCount ?? 0;
+    bumpStat(statGuests, nextGuests, lastSummaryGuests);
+    bumpStat(statWishes, nextWishes, lastSummaryWishes);
+    lastSummaryGuests = nextGuests;
+    lastSummaryWishes = nextWishes;
+  }
+
+  function syncWishesOverflowMask() {
     if (!wishesList) return;
+    const overflows = wishesList.scrollHeight > wishesList.clientHeight + 6;
+    wishesList.classList.toggle('has-overflow', overflows);
+  }
+
+  function getFilteredEntries(): RsvpEntry[] {
+    if (activeFilter === 'hadir') {
+      return allEntries.filter((e) => e.attendance === 'hadir');
+    }
+    if (activeFilter === 'with_message') {
+      return allEntries.filter((e) => e.message && e.message.trim().length > 0);
+    }
+    return allEntries;
+  }
+
+  function renderEntries() {
+    if (!wishesList) return;
+    wishesList.setAttribute('aria-busy', 'false');
     wishesList.replaceChildren();
 
-    if (!entries || entries.length === 0) {
+    if (wishesFilterBar) {
+      wishesFilterBar.hidden = allEntries.length === 0;
+    }
+
+    const filtered = getFilteredEntries();
+
+    if (allEntries.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'wishes-empty';
       empty.textContent =
         'Jadilah yang pertama mengirimkan doa restu untuk Maria\u00A0&\u00A0Chris.';
       wishesList.appendChild(empty);
+      syncWishesOverflowMask();
       return;
     }
 
-    for (const entry of entries) {
+    if (filtered.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'wishes-empty';
+      empty.textContent = 'Belum ada catatan pada kategori ini.';
+      wishesList.appendChild(empty);
+      syncWishesOverflowMask();
+      return;
+    }
+
+    for (const entry of filtered) {
       const article = document.createElement('article');
-      article.className = 'wish-entry';
+      article.className =
+        highlightEntryId !== null && entry.id === highlightEntryId
+          ? 'wish-entry wish-entry--new'
+          : 'wish-entry';
 
       const meta = document.createElement('div');
       meta.className = 'wish-meta';
@@ -288,10 +571,55 @@ import ClosingFooter from '../components/ClosingFooter.astro';
 
       wishesList.appendChild(article);
     }
+
+    requestAnimationFrame(syncWishesOverflowMask);
+  }
+
+  wishesFilterBar?.querySelectorAll<HTMLButtonElement>('[data-wish-filter]').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const next = (tab.dataset.wishFilter as WishFilter) || 'all';
+      activeFilter = next;
+      wishesFilterBar.querySelectorAll<HTMLButtonElement>('[data-wish-filter]').forEach((btn) => {
+        const isMatch = btn === tab;
+        btn.classList.toggle('is-active', isMatch);
+        btn.setAttribute('aria-selected', String(isMatch));
+      });
+      highlightEntryId = null;
+      renderEntries();
+    });
+  });
+
+  function renderLoadError() {
+    if (!wishesList) return;
+    wishesList.setAttribute('aria-busy', 'false');
+    wishesList.replaceChildren();
+
+    const wrap = document.createElement('div');
+    wrap.className = 'wishes-empty-wrap';
+
+    const errMsg = document.createElement('p');
+    errMsg.className = 'wishes-empty';
+    errMsg.textContent =
+      'Daftar ucapan belum dapat dimuat saat ini. Periksa koneksi lalu coba muat ulang.';
+
+    const retryBtn = document.createElement('button');
+    retryBtn.type = 'button';
+    retryBtn.className = 'btn-outline-gold';
+    const retrySpan = document.createElement('span');
+    retrySpan.textContent = 'Muat Ulang';
+    retryBtn.appendChild(retrySpan);
+    retryBtn.addEventListener('click', () => {
+      void loadRsvps();
+    });
+
+    wrap.appendChild(errMsg);
+    wrap.appendChild(retryBtn);
+    wishesList.appendChild(wrap);
   }
 
   async function loadRsvps() {
     if (!wishesList) return;
+    wishesList.setAttribute('aria-busy', 'true');
     try {
       const res = await fetch('/api/rsvp', { headers: { Accept: 'application/json' } });
       if (!res.ok) {
@@ -299,18 +627,14 @@ import ClosingFooter from '../components/ClosingFooter.astro';
       }
       const data = await res.json();
       renderSummary(data.summary);
-      renderEntries(Array.isArray(data.entries) ? data.entries : []);
+      allEntries = Array.isArray(data.entries) ? data.entries : [];
+      renderEntries();
     } catch {
-      wishesList.replaceChildren();
-      const errMsg = document.createElement('p');
-      errMsg.className = 'wishes-empty';
-      errMsg.textContent =
-        'Daftar ucapan belum dapat dimuat saat ini. Silakan muat ulang halaman nanti.';
-      wishesList.appendChild(errMsg);
+      renderLoadError();
     }
   }
 
-  loadRsvps();
+  void loadRsvps();
 
   form?.addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -319,7 +643,7 @@ import ClosingFooter from '../components/ClosingFooter.astro';
     const fd = new FormData(form);
     const guest_name = String(fd.get('guest_name') ?? '').trim();
     const attendance = String(fd.get('attendance') ?? 'hadir');
-    const guest_count = attendance === 'tidak_hadir' ? 0 : Number(fd.get('guest_count') ?? 1);
+    const guest_count = attendance === 'tidak_hadir' ? 0 : Number(fd.get('guest_count') ?? 2);
     const event_choice =
       attendance === 'tidak_hadir' ? 'none' : String(fd.get('event_choice') ?? 'keduanya');
     const message = String(fd.get('message') ?? '').trim();
@@ -332,8 +656,8 @@ import ClosingFooter from '../components/ClosingFooter.astro';
     }
 
     submitBtn.disabled = true;
-    const origText = submitBtn.textContent;
-    submitBtn.textContent = 'Mengirim...';
+    const origText = submitLabel?.textContent || submitBtn.textContent || 'Kirim Konfirmasi & Ucapan';
+    if (submitLabel) submitLabel.textContent = 'Mengirim...';
     setFeedback('', '');
 
     try {
@@ -360,9 +684,12 @@ import ClosingFooter from '../components/ClosingFooter.astro';
         return;
       }
 
+      highlightEntryId = typeof data?.entry?.id === 'number' ? data.entry.id : null;
       setFeedback('Terima kasih! Konfirmasi dan doa restu Anda telah tersimpan.', 'success');
-      const msgEl = document.getElementById('rsvp-message') as HTMLTextAreaElement | null;
-      if (msgEl) msgEl.value = '';
+      if (messageInput) {
+        messageInput.value = '';
+        syncCharCount();
+      }
       await loadRsvps();
     } catch {
       setFeedback(
@@ -371,7 +698,7 @@ import ClosingFooter from '../components/ClosingFooter.astro';
       );
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = origText;
+      if (submitLabel) submitLabel.textContent = origText;
     }
   });
 </script>

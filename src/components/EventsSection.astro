@@ -14,9 +14,24 @@ import { WEDDING } from '../data/wedding';
       >
         <div class="section-inner event-grid">
           <div class="event-date-col">
-            <span class="event-act">{ev.actLabel}</span>
+            <span class="event-act">
+              {isIvory ? (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2v3"></path>
+                  <path d="m4.93 7.93 2.12 2.12"></path>
+                  <path d="m19.07 7.93-2.12 2.12"></path>
+                  <path d="M2 17h20"></path>
+                  <path d="M7 17a5 5 0 0 1 10 0"></path>
+                </svg>
+              ) : (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.35 15.35A9 9 0 1 1 8.65 3.65a7 7 0 0 0 11.7 11.7Z"></path>
+                </svg>
+              )}
+              <span>{ev.actLabel}</span>
+            </span>
             <p class="event-day">Senin</p>
-            <p class="event-num">08</p>
+            <p class="event-num" data-reveal="settle">08</p>
             <p class="event-month">Februari 2027</p>
           </div>
 
@@ -24,10 +39,27 @@ import { WEDDING } from '../data/wedding';
             <h2 class="event-title">{ev.title}</h2>
             <p class="event-time">{ev.timeDisplay}</p>
 
-            <div class="event-rule" aria-hidden="true"></div>
+            <div class="event-rule" data-reveal="rule" aria-hidden="true"></div>
 
             <p class="event-venue">{ev.venue}</p>
             <p class="event-address">{ev.address}</p>
+
+            <button
+              type="button"
+              class="copy-addr-btn"
+              data-copy-address={ev.address}
+              data-copy-label="Salin Alamat"
+            >
+              <svg class="copy-icon-default" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <svg class="copy-icon-done" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m20 6-11 11-5-5"></path>
+              </svg>
+              <span class="copy-addr-text">Salin Alamat</span>
+            </button>
+            <span class="sr-only" data-copy-status role="status" aria-live="polite"></span>
 
             <div class="event-actions">
               <a
@@ -62,9 +94,13 @@ import { WEDDING } from '../data/wedding';
               href={ev.googleCalendarUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="gcal-link"
+              class="gcal-link m-line m-nudge"
             >
-              Tambahkan ke Google Calendar →
+              <span>Tambahkan ke Google Calendar</span>
+              <svg class="m-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
+              </svg>
             </a>
           </div>
         </div>
@@ -85,15 +121,20 @@ import { WEDDING } from '../data/wedding';
     padding-block: clamp(54px, 8vw, 92px);
   }
 
-  /* Act I — Daylight Sacrament on Warm Cotton Ivory */
+  /* Act I — Daylight Sacrament on textured Warm Cotton Ivory */
   .event-band--ivory {
     background-color: var(--bg-ivory);
-    background-image: linear-gradient(
-      180deg,
-      rgba(255, 251, 244, 0.72),
-      rgba(237, 227, 207, 0.56)
-    );
+    background-image:
+      var(--ivory-grain),
+      linear-gradient(
+        180deg,
+        rgba(255, 251, 244, 0.72),
+        rgba(237, 227, 207, 0.56)
+      );
+    background-repeat: repeat, no-repeat;
     color: var(--ink-burgundy);
+    border-top: 1px solid rgba(158, 118, 46, 0.45);
+    border-bottom: 1px solid rgba(158, 118, 46, 0.45);
   }
 
   /* Act II — Evening Reception on Deep Burgundy */
@@ -120,8 +161,7 @@ import { WEDDING } from '../data/wedding';
     flex-direction: column;
     gap: 2px;
     padding-bottom: 18px;
-    border-bottom: 1px solid currentColor;
-    border-color: var(--hairline-burgundy);
+    border-bottom: 1px solid var(--hairline-burgundy);
     font-variant-numeric: tabular-nums;
   }
 
@@ -129,13 +169,17 @@ import { WEDDING } from '../data/wedding';
     border-color: var(--hairline-gold);
   }
 
+  /* Architectural time-of-day emblem */
   .event-act {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     font-family: var(--font-ui);
     font-size: 0.78rem;
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     color: var(--ink-muted-light);
-    margin-bottom: 6px;
+    margin-bottom: 10px;
   }
 
   .event-band--burgundy .event-act {
@@ -216,7 +260,7 @@ import { WEDDING } from '../data/wedding';
   }
 
   .event-address {
-    margin: 0 0 26px;
+    margin: 0 0 10px;
     max-width: 52ch;
     font-family: var(--font-ui);
     font-size: 0.94rem;
@@ -228,11 +272,65 @@ import { WEDDING } from '../data/wedding';
     color: var(--ink-muted-dark);
   }
 
+  /* Inline Copy Address utility with generous touch comfort */
+  .copy-addr-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 6px 10px;
+    margin: 0 0 22px -10px;
+    border: 0;
+    border-radius: 2px;
+    background: transparent;
+    color: var(--bg-burgundy);
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition:
+      background-color 180ms var(--ease-ui),
+      color 180ms var(--ease-ui);
+  }
+
+  .copy-addr-btn:hover {
+    background: rgba(74, 20, 28, 0.08);
+  }
+
+  .event-band--burgundy .copy-addr-btn {
+    color: var(--gold-bright);
+  }
+
+  .event-band--burgundy .copy-addr-btn:hover {
+    background: rgba(212, 174, 94, 0.12);
+  }
+
+  .copy-addr-btn .copy-icon-done {
+    display: none;
+  }
+
+  .copy-addr-btn.is-copied .copy-icon-default {
+    display: none;
+  }
+
+  .copy-addr-btn.is-copied .copy-icon-done {
+    display: block;
+  }
+
+  .copy-addr-btn.is-copied {
+    color: #214e34;
+  }
+
+  .event-band--burgundy .copy-addr-btn.is-copied {
+    color: #d8f0c8;
+  }
+
   .event-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
 
   .event-actions > a {
@@ -241,12 +339,10 @@ import { WEDDING } from '../data/wedding';
   }
 
   .gcal-link {
-    display: inline-block;
     font-family: var(--font-ui);
     font-size: 0.84rem;
     font-weight: 500;
     color: var(--ink-muted-light);
-    text-decoration: underline;
   }
 
   .event-band--burgundy .gcal-link {

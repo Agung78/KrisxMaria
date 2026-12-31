@@ -3,6 +3,11 @@ import { WEDDING } from '../data/wedding';
 ---
 
 <aside class="songket-rail" aria-label="Navigasi bab undangan">
+  <!-- Continuous scroll progress spine along inner edge -->
+  <span class="rail-progress" aria-hidden="true">
+    <span class="rail-progress-fill"></span>
+  </span>
+
   <nav class="rail-nav">
     {WEDDING.chapters.map((chapter, idx) => (
       <a
@@ -39,18 +44,55 @@ import { WEDDING } from '../data/wedding';
     box-shadow: 2px 0 18px rgba(10, 2, 4, 0.45);
   }
 
+  /* Translucent satin-gold veil lets authentic woven songket shine while holding >7:1 dark ink contrast */
   .songket-rail::before {
     content: '';
     position: absolute;
     inset: 0;
     background: linear-gradient(
       90deg,
-      rgba(124, 88, 28, 0.14) 0%,
-      rgba(229, 197, 121, 0.22) 26%,
-      rgba(229, 197, 121, 0.22) 74%,
-      rgba(110, 74, 22, 0.28) 100%
+      rgba(116, 80, 22, 0.16) 0%,
+      rgba(238, 210, 140, 0.24) 24%,
+      rgba(244, 219, 156, 0.36) 50%,
+      rgba(238, 210, 140, 0.24) 76%,
+      rgba(104, 70, 18, 0.26) 100%
     );
     pointer-events: none;
+  }
+
+  .rail-progress {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 2px;
+    z-index: 3;
+    background: rgba(42, 11, 16, 0.22);
+    pointer-events: none;
+  }
+
+  .rail-progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-oxblood);
+    transform-origin: top center;
+    transform: scaleY(var(--scroll-p, 0));
+  }
+
+  @supports (animation-timeline: scroll(root)) {
+    @keyframes songket-scroll-progress {
+      from {
+        transform: scaleY(0);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+    .rail-progress-fill {
+      animation: songket-scroll-progress linear both;
+      animation-timeline: scroll(root);
+    }
   }
 
   .rail-nav {
@@ -74,16 +116,15 @@ import { WEDDING } from '../data/wedding';
     min-height: 64px;
     padding-block: 10px;
     text-decoration: none;
-    color: var(--ink-burgundy);
+    color: #22060a;
     opacity: 0.72;
-    transition: opacity 0.22s var(--ease-ui);
+    transition:
+      opacity 220ms var(--ease-ui),
+      color 220ms var(--ease-ui);
   }
 
   .rail-link:hover,
-  .rail-link:focus-visible {
-    opacity: 1;
-  }
-
+  .rail-link:focus-visible,
   .rail-link.is-active {
     opacity: 1;
   }
@@ -97,13 +138,8 @@ import { WEDDING } from '../data/wedding';
     letter-spacing: 0.16em;
     line-height: 1;
     white-space: nowrap;
-    padding: 6px 3px;
-    background: rgba(233, 204, 134, 0.66);
-    border-radius: 1px;
-  }
-
-  .rail-link.is-active .rail-label {
-    background: rgba(244, 220, 158, 0.88);
+    padding: 4px 2px;
+    text-shadow: 0 1px 0 rgba(248, 232, 184, 0.48);
   }
 
   .rail-bar {
@@ -112,26 +148,37 @@ import { WEDDING } from '../data/wedding';
     top: 50%;
     width: 4px;
     height: 0;
+    opacity: 0;
     transform: translateY(-50%);
     background: var(--bg-oxblood);
-    transition: height 0.28s var(--ease-ui);
+    transition:
+      height 280ms var(--ease-ui),
+      opacity 220ms var(--ease-ui);
   }
 
   .rail-link.is-active .rail-bar {
     height: 52px;
+    opacity: 1;
   }
 
   @media (min-width: 960px) {
     .rail-label {
       font-size: 0.74rem;
       letter-spacing: 0.18em;
-      padding: 8px 5px;
+      padding: 6px 4px;
     }
     .rail-bar {
       width: 5px;
     }
     .rail-link.is-active .rail-bar {
       height: 62px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rail-progress-fill {
+      animation: none;
+      transform: scaleY(var(--scroll-p, 0));
     }
   }
 </style>

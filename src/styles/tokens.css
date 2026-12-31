@@ -29,9 +29,24 @@
   /* Persistent woven Songket spine geometry */
   --rail-w: 44px;
 
+  /* Surface & material craft */
+  --ivory-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+  --gold-sheen: linear-gradient(
+    110deg,
+    transparent 22%,
+    rgba(255, 248, 224, 0.44) 48%,
+    transparent 74%
+  );
+  --shadow-plate: 0 20px 48px rgba(8, 2, 4, 0.62);
+
   /* Motion */
+  --dur-fast: 140ms;
+  --dur-state: 220ms;
+  --dur-reveal: 720ms;
+  --dur-gate: 920ms;
   --ease-gate: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-control: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @media (min-width: 960px) {

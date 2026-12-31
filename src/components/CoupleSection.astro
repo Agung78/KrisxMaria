@@ -6,7 +6,7 @@ import coupleSeated from '../assets/photos/couple-seated.png';
 
 <section id="mempelai" class="couple-section damask-surface" aria-labelledby="mempelai-heading">
   <div class="section-inner couple-inner">
-    <div class="crest-wrap">
+    <div class="crest-wrap" data-reveal="up">
       <img
         src="/plates/balinese-crest.png"
         alt="Lambang ukiran Bali Maria & Chris"
@@ -16,26 +16,49 @@ import coupleSeated from '../assets/photos/couple-seated.png';
       />
     </div>
 
-    <h2 id="mempelai-heading" class="sr-only">Mempelai & Keluarga Besar</h2>
+    <h2 id="mempelai-heading" class="sr-only">Mempelai &amp; Keluarga Besar</h2>
 
-    <p class="opening-verse">{WEDDING.openingVerse}</p>
+    <p class="opening-verse" data-reveal="up">{WEDDING.openingVerse}</p>
 
     <div class="couple-layout">
-      <figure class="portrait-plate">
+      <figure class="portrait-plate" data-reveal="picture">
         <div class="portrait-frame">
-          <Image
-            src={coupleSeated}
-            alt={WEDDING.portraits[1].alt}
-            widths={[480, 760, 1024]}
-            sizes="(min-width: 960px) 420px, 86vw"
-            class="portrait-img"
-            loading="lazy"
-          />
+          <svg class="mat-tick mat-tick--tl" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M1 11V1h10" stroke="currentColor" stroke-width="1.1"></path>
+          </svg>
+          <svg class="mat-tick mat-tick--tr" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M11 11V1H1" stroke="currentColor" stroke-width="1.1"></path>
+          </svg>
+          <svg class="mat-tick mat-tick--bl" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M1 1v10h10" stroke="currentColor" stroke-width="1.1"></path>
+          </svg>
+          <svg class="mat-tick mat-tick--br" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M11 1v10H1" stroke="currentColor" stroke-width="1.1"></path>
+          </svg>
+
+          <div class="portrait-mat-inner">
+            <button
+              type="button"
+              class="portrait-trigger"
+              data-lightbox-trigger
+              data-lightbox-caption={WEDDING.portraits[1].alt}
+              aria-label="Perbesar potret duduk Maria dan Chris"
+            >
+              <Image
+                src={coupleSeated}
+                alt={WEDDING.portraits[1].alt}
+                widths={[480, 760, 1024]}
+                sizes="(min-width: 960px) 420px, 86vw"
+                class="portrait-img"
+                loading="lazy"
+              />
+            </button>
+          </div>
         </div>
       </figure>
 
       <div class="couple-names-col">
-        <article class="person-block">
+        <article class="person-block" data-reveal="up">
           <h3 class="person-name">{WEDDING.bride.fullName}</h3>
           <p class="person-lineage">
             {WEDDING.bride.lineageLabel}<br />
@@ -45,12 +68,12 @@ import coupleSeated from '../assets/photos/couple-seated.png';
         </article>
 
         <div class="ampersand-divider" aria-hidden="true">
-          <span class="amp-line"></span>
+          <span class="amp-line" data-reveal="rule" data-reveal-origin="center"></span>
           <span class="amp-glyph">&amp;</span>
-          <span class="amp-line"></span>
+          <span class="amp-line" data-reveal="rule" data-reveal-origin="center"></span>
         </div>
 
-        <article class="person-block">
+        <article class="person-block" data-reveal="up">
           <h3 class="person-name">{WEDDING.groom.fullName}</h3>
           <p class="person-lineage">
             {WEDDING.groom.lineageLabel}<br />
@@ -109,11 +132,59 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     width: min(100%, 380px);
   }
 
+  /* Museum double-mat antique-gold plate */
   .portrait-frame {
-    padding: 8px;
+    position: relative;
+    padding: 9px;
     border: 1px solid var(--hairline-gold-strong);
-    background: rgba(24, 6, 9, 0.55);
-    box-shadow: 0 18px 46px rgba(10, 2, 4, 0.58);
+    background: rgba(24, 6, 9, 0.78);
+    box-shadow: var(--shadow-plate);
+  }
+
+  .mat-tick {
+    position: absolute;
+    color: var(--gold-bright);
+    opacity: 0.72;
+    pointer-events: none;
+  }
+  .mat-tick--tl {
+    top: 3px;
+    left: 3px;
+  }
+  .mat-tick--tr {
+    top: 3px;
+    right: 3px;
+  }
+  .mat-tick--bl {
+    bottom: 3px;
+    left: 3px;
+  }
+  .mat-tick--br {
+    bottom: 3px;
+    right: 3px;
+  }
+
+  .portrait-mat-inner {
+    padding: 2px;
+    border: 1px solid rgba(212, 174, 94, 0.34);
+    overflow: hidden;
+    background: #1a0609;
+  }
+
+  .portrait-trigger {
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+
+  .portrait-trigger:focus-visible {
+    outline: 2px solid var(--gold-bright);
+    outline-offset: -3px;
   }
 
   .portrait-img {
@@ -121,6 +192,28 @@ import coupleSeated from '../assets/photos/couple-seated.png';
     aspect-ratio: 3 / 4;
     object-fit: cover;
     object-position: 50% 16%;
+    transform: translateY(var(--drift-y, 0px)) scale(1.03);
+    transition: transform 620ms var(--ease-gate);
+  }
+
+  .portrait-trigger:hover .portrait-img {
+    transform: translateY(var(--drift-y, 0px)) scale(1.065);
+  }
+
+  @supports (animation-timeline: view()) {
+    @keyframes portrait-drift {
+      from {
+        --drift-y: -10px;
+      }
+      to {
+        --drift-y: 10px;
+      }
+    }
+    .portrait-img {
+      animation: portrait-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
   }
 
   .couple-names-col {
@@ -199,6 +292,16 @@ import coupleSeated from '../assets/photos/couple-seated.png';
 
     .ampersand-divider {
       width: min(100%, 280px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portrait-img {
+      animation: none !important;
+      transform: none !important;
+    }
+    .portrait-trigger:hover .portrait-img {
+      transform: none !important;
     }
   }
 </style>

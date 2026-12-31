@@ -4,10 +4,10 @@ import { WEDDING } from '../data/wedding';
 
 <footer class="closing-footer damask-surface">
   <div class="section-inner closing-inner">
-    <p class="closing-verse">{WEDDING.closingVerse}</p>
+    <p class="closing-verse" data-reveal="up">{WEDDING.closingVerse}</p>
     <p class="closing-lead">Kami yang berbahagia,</p>
 
-    <div class="families-grid">
+    <div class="families-grid" data-reveal="up">
       {WEDDING.families.map((fam) => (
         <div class="family-block">
           <span class="family-label">{fam.label}</span>
@@ -19,13 +19,26 @@ import { WEDDING } from '../data/wedding';
       ))}
     </div>
 
+    <svg class="closing-ornament" width="112" height="12" viewBox="0 0 112 12" fill="none" aria-hidden="true">
+      <path d="M2 6h40M70 6h40" stroke="currentColor" stroke-width="1" opacity="0.65"></path>
+      <path d="M56 1l5 5-5 5-5-5Z" stroke="currentColor" stroke-width="1.15"></path>
+      <circle cx="46" cy="6" r="1.2" fill="currentColor" opacity="0.8"></circle>
+      <circle cx="66" cy="6" r="1.2" fill="currentColor" opacity="0.8"></circle>
+    </svg>
+
     <div class="closing-sign">
-      <span class="closing-monogram">{WEDDING.shortNames}</span>
+      <span class="closing-monogram">
+        Maria <em class="amp-italic">&amp;</em> Chris
+      </span>
       <span class="closing-date">{WEDDING.dateDisplay} · {WEDDING.locationShort}</span>
     </div>
 
     <button id="replay-gate-btn" type="button" class="btn-outline-gold replay-btn">
-      Buka Ulang Gerbang
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+      <span>Buka Ulang Gerbang</span>
     </button>
   </div>
 </footer>
@@ -70,7 +83,7 @@ import { WEDDING } from '../data/wedding';
     padding-block: 24px;
     border-top: 1px solid var(--hairline-gold);
     border-bottom: 1px solid var(--hairline-gold);
-    margin-bottom: 34px;
+    margin-bottom: 26px;
   }
 
   .family-label {
@@ -89,6 +102,11 @@ import { WEDDING } from '../data/wedding';
     font-size: 1rem;
     line-height: 1.65;
     color: var(--ink-ivory);
+  }
+
+  .closing-ornament {
+    color: var(--gold-foil);
+    margin-bottom: 18px;
   }
 
   .closing-sign {

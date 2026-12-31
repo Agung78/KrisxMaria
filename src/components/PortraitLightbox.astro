@@ -1,0 +1,172 @@
+---
+---
+
+<dialog
+  id="portrait-lightbox"
+  class="portrait-dialog"
+  aria-labelledby="lightbox-caption"
+>
+  <div class="lightbox-shell">
+    <button
+      id="lightbox-close"
+      type="button"
+      class="lightbox-close"
+      aria-label="Tutup potret"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 6 6 18"></path>
+        <path d="m6 6 12 12"></path>
+      </svg>
+    </button>
+
+    <figure class="lightbox-figure">
+      <div class="lightbox-mat">
+        <div class="lightbox-inner">
+          <img id="lightbox-img" src="" alt="" class="lightbox-img" />
+        </div>
+      </div>
+      <figcaption id="lightbox-caption" class="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+</dialog>
+
+<style>
+  .portrait-dialog {
+    padding: 0;
+    margin: auto;
+    border: 0;
+    background: transparent;
+    color: var(--ink-champagne);
+    max-width: min(92vw, 760px);
+    max-height: 92dvh;
+    overflow: visible;
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    transition:
+      opacity 240ms var(--ease-gate),
+      transform 240ms var(--ease-gate),
+      overlay 240ms allow-discrete,
+      display 240ms allow-discrete;
+  }
+
+  .portrait-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    .portrait-dialog[open] {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+
+  .portrait-dialog::backdrop {
+    background: rgba(16, 4, 6, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    transition:
+      opacity 240ms var(--ease-ui),
+      overlay 240ms allow-discrete,
+      display 240ms allow-discrete;
+  }
+
+  .portrait-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .portrait-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .lightbox-shell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 26px;
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--hairline-gold-strong);
+    border-radius: 50%;
+    background: var(--bg-oxblood);
+    color: var(--ink-ivory);
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(6, 1, 2, 0.65);
+    transition:
+      background-color 200ms var(--ease-ui),
+      border-color 200ms var(--ease-ui),
+      transform 100ms var(--ease-control);
+  }
+
+  .lightbox-close:hover {
+    background: var(--bg-burgundy);
+    border-color: var(--gold-bright);
+  }
+
+  .lightbox-close:active {
+    transform: scale(0.96);
+  }
+
+  .lightbox-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .lightbox-mat {
+    padding: 8px;
+    border: 1px solid var(--hairline-gold-strong);
+    background: var(--bg-oxblood-deep);
+    box-shadow: 0 28px 68px rgba(4, 1, 2, 0.85);
+  }
+
+  .lightbox-inner {
+    padding: 3px;
+    border: 1px solid rgba(212, 174, 94, 0.28);
+  }
+
+  .lightbox-img {
+    display: block;
+    max-width: min(84vw, 680px);
+    max-height: 74dvh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .lightbox-caption {
+    margin: 0;
+    max-width: 54ch;
+    text-align: center;
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: var(--ink-champagne);
+    text-wrap: pretty;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portrait-dialog,
+    .portrait-dialog::backdrop {
+      transform: none !important;
+      transition-duration: 120ms;
+    }
+  }
+</style>

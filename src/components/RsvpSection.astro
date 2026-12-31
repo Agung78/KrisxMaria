@@ -5,12 +5,28 @@
   <div class="section-inner rsvp-grid">
     <!-- Engraved RSVP & Ucapan form -->
     <div class="rsvp-form-col">
-      <h2 id="rsvp-heading" class="rsvp-title">Konfirmasi Kehadiran &amp; Ucapan</h2>
-      <p class="rsvp-intro">
+      <h2 id="rsvp-heading" class="rsvp-title" data-reveal="up">
+        Konfirmasi Kehadiran &amp; Ucapan
+      </h2>
+      <p class="rsvp-intro" data-reveal="up">
         Mohon konfirmasi kehadiran Anda dan tuliskan doa restu untuk Maria &amp; Chris.
       </p>
 
-      <form id="rsvp-form" class="rsvp-form" novalidate>
+      <form id="rsvp-form" class="rsvp-form" novalidate data-reveal="up">
+        <!-- Corner L-ticks echoing the engraved gate plaque -->
+        <svg class="form-tick form-tick--tl" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M1 11V1h10" stroke="currentColor" stroke-width="1.1"></path>
+        </svg>
+        <svg class="form-tick form-tick--tr" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M11 11V1H1" stroke="currentColor" stroke-width="1.1"></path>
+        </svg>
+        <svg class="form-tick form-tick--bl" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M1 1v10h10" stroke="currentColor" stroke-width="1.1"></path>
+        </svg>
+        <svg class="form-tick form-tick--br" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M11 1v10H1" stroke="currentColor" stroke-width="1.1"></path>
+        </svg>
+
         <!-- Honeypot anti-spam -->
         <div class="sr-only" aria-hidden="true">
           <label for="rsvp-website">Jangan isi kolom ini</label>
@@ -49,30 +65,47 @@
           </div>
         </fieldset>
 
-        <div id="attending-fields" class="attending-fields">
-          <div class="field-group">
-            <label for="rsvp-count" class="field-label">Jumlah Tamu</label>
-            <select id="rsvp-count" name="guest_count" class="field-input">
-              <option value="1">1 Orang</option>
-              <option value="2" selected>2 Orang</option>
-              <option value="3">3 Orang</option>
-              <option value="4">4 Orang</option>
-              <option value="5">5 Orang</option>
-            </select>
-          </div>
+        <!-- Smooth CSS Grid collapsible container when 'Tidak Hadir' is selected -->
+        <div id="attending-fields" class="attending-collapse" aria-hidden="false">
+          <div class="attending-collapse-inner">
+            <fieldset class="field-group field-fieldset">
+              <legend class="field-label">Jumlah Tamu</legend>
+              <div class="count-grid">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <label class="count-option">
+                    <input
+                      type="radio"
+                      name="guest_count"
+                      value={String(n)}
+                      checked={n === 2}
+                    />
+                    <span>{n}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
-          <div class="field-group">
-            <label for="rsvp-event" class="field-label">Acara yang Dihadiri</label>
-            <select id="rsvp-event" name="event_choice" class="field-input">
-              <option value="keduanya" selected>Sakramen &amp; Resepsi</option>
-              <option value="sakramen">Sakramen Perkawinan (11.00 WITA)</option>
-              <option value="resepsi">Resepsi Pernikahan (18.00 WITA)</option>
-            </select>
+            <div class="field-group">
+              <label for="rsvp-event" class="field-label">Acara yang Dihadiri</label>
+              <div class="select-wrap">
+                <select id="rsvp-event" name="event_choice" class="field-input field-select">
+                  <option value="keduanya" selected>Sakramen &amp; Resepsi</option>
+                  <option value="sakramen">Sakramen Perkawinan (11.00 WITA)</option>
+                  <option value="resepsi">Resepsi Pernikahan (18.00 WITA)</option>
+                </select>
+                <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </div>
+            </div>
           </div>
         </div>
 
         <div class="field-group">
-          <label for="rsvp-message" class="field-label">Ucapan &amp; Doa Restu</label>
+          <div class="label-row">
+            <label for="rsvp-message" class="field-label">Ucapan &amp; Doa Restu</label>
+            <span id="rsvp-char-count" class="char-count" aria-live="polite">0 / 500</span>
+          </div>
           <textarea
             id="rsvp-message"
             name="message"
@@ -86,28 +119,51 @@
         <p id="rsvp-feedback" class="rsvp-feedback" role="status" aria-live="polite"></p>
 
         <button id="rsvp-submit" type="submit" class="btn-gold rsvp-submit">
-          Kirim Konfirmasi &amp; Ucapan
+          <span class="rsvp-submit-label">Kirim Konfirmasi &amp; Ucapan</span>
         </button>
       </form>
     </div>
 
     <!-- Live Ucapan Wall -->
-    <div class="wishes-col">
+    <div class="wishes-col" data-reveal="up">
       <div class="wishes-header">
-        <h3 class="wishes-title">Doa Restu &amp; Ucapan</h3>
-        <div class="wishes-summary" aria-live="polite">
-          <span class="summary-item">
-            <strong id="stat-guests">0</strong> tamu hadir
-          </span>
-          <span class="summary-dot" aria-hidden="true">·</span>
-          <span class="summary-item">
-            <strong id="stat-wishes">0</strong> ucapan
-          </span>
+        <div class="wishes-title-row">
+          <h3 class="wishes-title">Doa Restu &amp; Ucapan</h3>
+          <div class="wishes-summary" aria-live="polite">
+            <span class="summary-item">
+              <strong id="stat-guests">0</strong> tamu hadir
+            </span>
+            <span class="summary-dot" aria-hidden="true">·</span>
+            <span class="summary-item">
+              <strong id="stat-wishes">0</strong> ucapan
+            </span>
+          </div>
+        </div>
+
+        <div id="wishes-filter" class="wishes-filter" role="tablist" aria-label="Filter ucapan" hidden>
+          <button type="button" role="tab" class="filter-tab is-active" data-wish-filter="all" aria-selected="true">
+            Semua
+          </button>
+          <button type="button" role="tab" class="filter-tab" data-wish-filter="hadir" aria-selected="false">
+            Hadir
+          </button>
+          <button type="button" role="tab" class="filter-tab" data-wish-filter="with_message" aria-selected="false">
+            Berucapan
+          </button>
         </div>
       </div>
 
-      <div id="wishes-list" class="wishes-list">
-        <p class="wishes-empty">Memuat doa restu...</p>
+      <div id="wishes-list" class="wishes-list" aria-busy="true">
+        <div class="wish-skeleton" aria-hidden="true">
+          <span class="skel-line skel-line--title"></span>
+          <span class="skel-line skel-line--body"></span>
+          <span class="skel-line skel-line--short"></span>
+        </div>
+        <div class="wish-skeleton" aria-hidden="true">
+          <span class="skel-line skel-line--title"></span>
+          <span class="skel-line skel-line--body"></span>
+        </div>
+        <span class="sr-only">Memuat doa restu...</span>
       </div>
     </div>
   </div>
@@ -151,12 +207,36 @@
   }
 
   .rsvp-form {
-    padding: clamp(20px, 4vw, 30px);
+    position: relative;
+    padding: clamp(22px, 4vw, 32px);
     border: 1px solid var(--hairline-gold-strong);
     background: rgba(58, 15, 22, 0.55);
     display: flex;
     flex-direction: column;
     gap: 18px;
+  }
+
+  .form-tick {
+    position: absolute;
+    color: var(--gold-bright);
+    opacity: 0.65;
+    pointer-events: none;
+  }
+  .form-tick--tl {
+    top: 4px;
+    left: 4px;
+  }
+  .form-tick--tr {
+    top: 4px;
+    right: 4px;
+  }
+  .form-tick--bl {
+    bottom: 4px;
+    left: 4px;
+  }
+  .form-tick--br {
+    bottom: 4px;
+    right: 4px;
   }
 
   .field-group {
@@ -171,12 +251,31 @@
     border: 0;
   }
 
+  .label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
   .field-label {
     font-family: var(--font-ui);
     font-size: 0.8rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     color: var(--ink-champagne);
+  }
+
+  .char-count {
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    color: rgba(210, 184, 146, 0.76);
+    font-variant-numeric: tabular-nums;
+    transition: color 180ms var(--ease-ui);
+  }
+
+  .char-count.is-near-limit {
+    color: var(--gold-bright);
   }
 
   .field-input {
@@ -189,7 +288,9 @@
     color: var(--ink-ivory);
     font-family: var(--font-ui);
     font-size: 0.95rem;
-    transition: border-color 0.2s var(--ease-ui);
+    transition:
+      border-color 200ms var(--ease-ui),
+      background-color 200ms var(--ease-ui);
   }
 
   .field-input::placeholder {
@@ -199,6 +300,27 @@
   .field-input:focus {
     outline: none;
     border-color: var(--gold-bright);
+    background: rgba(24, 5, 9, 0.92);
+  }
+
+  .select-wrap {
+    position: relative;
+  }
+
+  .field-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 40px;
+    cursor: pointer;
+  }
+
+  .select-chevron {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold-foil);
+    pointer-events: none;
   }
 
   .field-textarea {
@@ -210,15 +332,27 @@
   .seg-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
     gap: 8px;
   }
 
-  .seg-option {
+  .count-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .seg-option,
+  .count-option {
     position: relative;
+    display: flex;
+    height: 100%;
     cursor: pointer;
   }
 
-  .seg-option input {
+  .seg-option input,
+  .count-option input {
     position: absolute;
     opacity: 0;
     inset: 0;
@@ -226,13 +360,17 @@
     cursor: pointer;
   }
 
-  .seg-option span {
+  .seg-option span,
+  .count-option span {
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
+    height: 100%;
     min-height: 44px;
     padding: 8px 6px;
     text-align: center;
+    line-height: 1.25;
     border: 1px solid var(--hairline-gold);
     border-radius: 2px;
     background: rgba(30, 7, 11, 0.72);
@@ -240,32 +378,56 @@
     font-size: 0.82rem;
     font-weight: 500;
     color: var(--ink-champagne);
+    font-variant-numeric: tabular-nums;
     transition:
-      background-color 0.2s var(--ease-ui),
-      color 0.2s var(--ease-ui),
-      border-color 0.2s var(--ease-ui);
+      background-color 200ms var(--ease-ui),
+      color 200ms var(--ease-ui),
+      border-color 200ms var(--ease-ui);
   }
 
-  .seg-option input:checked + span {
+  .seg-option input:checked + span,
+  .count-option input:checked + span {
     background: var(--gold-foil);
     border-color: var(--gold-bright);
     color: var(--ink-burgundy);
     font-weight: 600;
   }
 
-  .seg-option input:focus-visible + span {
+  .seg-option:hover input:not(:checked) + span,
+  .count-option:hover input:not(:checked) + span {
+    border-color: var(--gold-bright);
+    background: rgba(212, 174, 94, 0.12);
+  }
+
+  .seg-option input:focus-visible + span,
+  .count-option input:focus-visible + span {
     outline: 2px solid var(--gold-bright);
     outline-offset: 2px;
   }
 
-  .attending-fields {
+  /* Smooth CSS Grid collapse for attending fields */
+  .attending-collapse {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition:
+      grid-template-rows 240ms var(--ease-ui),
+      opacity 200ms var(--ease-ui),
+      margin-top 240ms var(--ease-ui);
   }
 
-  .attending-fields[hidden] {
-    display: none;
+  .attending-collapse.is-collapsed {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-top: -18px;
+    pointer-events: none;
+  }
+
+  .attending-collapse-inner {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
 
   .rsvp-feedback {
@@ -298,9 +460,15 @@
   .wishes-header {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 12px;
     padding-bottom: 14px;
     border-bottom: 1px solid var(--hairline-gold-strong);
+  }
+
+  .wishes-title-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
 
   .wishes-title {
@@ -322,25 +490,143 @@
   }
 
   .wishes-summary strong {
+    display: inline-block;
+    color: var(--gold-bright);
+    font-weight: 600;
+    transition: transform 220ms var(--ease-ui), color 220ms var(--ease-ui);
+  }
+
+  .wishes-summary strong.is-bumped {
+    color: var(--ink-ivory);
+    transform: scale(1.16);
+  }
+
+  .wishes-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .wishes-filter[hidden] {
+    display: none;
+  }
+
+  .filter-tab {
+    min-height: 36px;
+    padding: 5px 12px;
+    border: 1px solid var(--hairline-gold);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--ink-muted-dark);
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition:
+      background-color 180ms var(--ease-ui),
+      border-color 180ms var(--ease-ui),
+      color 180ms var(--ease-ui);
+  }
+
+  .filter-tab:hover {
+    border-color: var(--gold-bright);
+    color: var(--ink-ivory);
+  }
+
+  .filter-tab.is-active {
+    background: rgba(212, 174, 94, 0.16);
+    border-color: var(--gold-bright);
     color: var(--gold-bright);
     font-weight: 600;
   }
 
   .wishes-list {
-    max-height: 520px;
+    max-height: 540px;
     overflow-y: auto;
     padding-right: 6px;
     display: flex;
     flex-direction: column;
   }
 
+  .wishes-list.has-overflow {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18px, #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 18px, #000 calc(100% - 26px), transparent 100%);
+    padding-block: 10px 18px;
+  }
+
+  .wishes-empty-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding-block: 22px;
+  }
+
   .wishes-empty {
     margin: 0;
-    padding-block: 24px;
+    padding-block: 20px;
     font-family: var(--font-body);
     font-style: italic;
     color: var(--ink-muted-dark);
     text-wrap: pretty;
+  }
+
+  .wishes-empty-wrap .wishes-empty {
+    padding-block: 0;
+  }
+
+  /* Subtle oxblood & gold loading skeleton */
+  @keyframes wish-shimmer {
+    0% {
+      opacity: 0.42;
+    }
+    50% {
+      opacity: 0.78;
+    }
+    100% {
+      opacity: 0.42;
+    }
+  }
+
+  .wish-skeleton {
+    padding-block: 16px;
+    border-bottom: 1px solid var(--hairline-gold);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    animation: wish-shimmer 1.6s var(--ease-ui) infinite;
+  }
+
+  .skel-line {
+    display: block;
+    height: 11px;
+    border-radius: 2px;
+    background: rgba(212, 174, 94, 0.16);
+  }
+  .skel-line--title {
+    width: 42%;
+    height: 13px;
+    background: rgba(212, 174, 94, 0.24);
+  }
+  .skel-line--body {
+    width: 88%;
+  }
+  .skel-line--short {
+    width: 58%;
+  }
+
+  @keyframes wish-arrive {
+    0% {
+      background-color: rgba(212, 174, 94, 0.18);
+      transform: translateY(-4px);
+      opacity: 0.65;
+    }
+    100% {
+      background-color: transparent;
+      transform: translateY(0);
+      opacity: 1;
+    }
   }
 
   :global(.wish-entry) {
@@ -349,6 +635,13 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
+  }
+
+  :global(.wish-entry--new) {
+    padding-inline: 10px;
+    margin-inline: -10px;
+    border-radius: 2px;
+    animation: wish-arrive 1400ms var(--ease-gate) both;
   }
 
   :global(.wish-meta) {
@@ -398,16 +691,21 @@
     color: rgba(210, 184, 146, 0.76);
   }
 
-  @media (min-width: 640px) {
-    .attending-fields {
-      grid-template-columns: 126px minmax(0, 1fr);
-    }
-  }
-
   @media (min-width: 960px) {
     .rsvp-grid {
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
       gap: 64px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wish-skeleton {
+      animation: none;
+      opacity: 0.6;
+    }
+    :global(.wish-entry--new) {
+      animation: none;
+      background-color: rgba(212, 174, 94, 0.1);
     }
   }
 </style>
