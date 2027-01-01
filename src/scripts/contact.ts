@@ -1,3 +1,5 @@
+import { openConfirmDialog } from './confirm-dialog';
+
 const TEMPLATE_STORAGE_KEY = 'krisxmaria_wa_template_v1';
 const MAX_GUEST_NAME_LENGTH = 80;
 const API_URL = '/api/contacts';
@@ -443,6 +445,16 @@ export function initContactManager(): void {
     if (idx === -1) return;
     const removed = contacts[idx];
 
+    const confirmed = await openConfirmDialog('contact-confirm-dialog', {
+      title: 'Hapus Tamu?',
+      description: 'Tamu ini akan dihapus permanen dari database.',
+      summary: [{ label: 'Nama Tamu', value: removed.guest_name }],
+      confirmLabel: 'Ya, Hapus',
+      cancelLabel: 'Batal',
+      danger: true,
+    });
+    if (!confirmed) return;
+
     try {
       const res = await fetch(`${API_URL}?id=${encodeURIComponent(String(id))}`, {
         method: 'DELETE',
@@ -471,6 +483,18 @@ export function initContactManager(): void {
     }
 
     const phone = normalizePhone(phoneInput?.value ?? '');
+    const confirmed = await openConfirmDialog('contact-confirm-dialog', {
+      title: 'Tambah Tamu Baru?',
+      description: 'Tamu ini akan disimpan ke database dan dibuatkan tautan undangan.',
+      summary: [
+        { label: 'Nama Tamu', value: guestName },
+        { label: 'WhatsApp', value: phone ? `+${phone}` : 'Tidak diisi' },
+      ],
+      confirmLabel: 'Ya, Simpan',
+      cancelLabel: 'Batal',
+    });
+    if (!confirmed) return;
+
     submitting = true;
     if (submitBtn) submitBtn.disabled = true;
 
@@ -521,6 +545,26 @@ export function initContactManager(): void {
         return;
       }
 
+      const preview =
+        guests.length > 5
+          ? `${guests
+              .slice(0, 5)
+              .map((g) => g.guest_name)
+              .join(', ')} (+${guests.length - 5} lainnya)`
+          : guests.map((g) => g.guest_name).join(', ');
+
+      const confirmed = await openConfirmDialog('contact-confirm-dialog', {
+        title: `Tambahkan ${guests.length} Tamu?`,
+        description: 'Semua nama berikut akan disimpan ke database.',
+        summary: [
+          { label: 'Jumlah', value: `${guests.length} tamu` },
+          { label: 'Daftar Nama', value: preview },
+        ],
+        confirmLabel: 'Ya, Tambahkan',
+        cancelLabel: 'Batal',
+      });
+      if (!confirmed) return;
+
       bulkAddBtn.disabled = true;
       try {
         const res = await fetch(API_URL, {
@@ -562,7 +606,16 @@ export function initContactManager(): void {
   }
 
   if (resetTemplateBtn && templateInput) {
-    resetTemplateBtn.addEventListener('click', () => {
+    resetTemplateBtn.addEventListener('click', async () => {
+      const confirmed = await openConfirmDialog('contact-confirm-dialog', {
+        title: 'Reset Template WhatsApp?',
+        description: 'Template pesan saat ini akan dikembalikan ke teks bawaan.',
+        confirmLabel: 'Ya, Reset',
+        cancelLabel: 'Batal',
+        danger: true,
+      });
+      if (!confirmed) return;
+
       currentTemplate = DEFAULT_WA_TEMPLATE;
       templateInput.value = DEFAULT_WA_TEMPLATE;
       saveTemplate(DEFAULT_WA_TEMPLATE);
@@ -612,7 +665,14 @@ export function initContactManager(): void {
   if (clearAllBtn) {
     clearAllBtn.addEventListener('click', async () => {
       if (contacts.length === 0) return;
-      const confirmed = window.confirm('Hapus semua daftar tamu dari database?');
+      const confirmed = await openConfirmDialog('contact-confirm-dialog', {
+        title: 'Hapus Semua Daftar Tamu?',
+        description: 'Semua data tamu di database akan dihapus permanen dan tidak dapat dibatalkan.',
+        summary: [{ label: 'Total Tamu', value: `${contacts.length} tamu` }],
+        confirmLabel: 'Ya, Hapus Semua',
+        cancelLabel: 'Batal',
+        danger: true,
+      });
       if (!confirmed) return;
 
       clearAllBtn.disabled = true;

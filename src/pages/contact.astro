@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ConfirmDialog from '../components/ConfirmDialog.astro';
 ---
 
 <BaseLayout
@@ -178,6 +179,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </div>
 
     <div id="contact-toast" class="contact-toast" role="status" aria-live="polite"></div>
+    <ConfirmDialog id="contact-confirm-dialog" />
   </main>
 </BaseLayout>
 

@@ -1,3 +1,5 @@
+import { openConfirmDialog, type ConfirmSummaryItem } from './confirm-dialog';
+
 type RsvpEntry = {
   id: number;
   guest_name: string;
@@ -540,6 +542,33 @@ export function initRsvp(prefersReducedMotion: boolean): void {
     if (rsvpNameInput) {
       setFieldInvalidState(rsvpNameInput, false, false);
     }
+
+    const summary: ConfirmSummaryItem[] = [
+      { label: 'Nama', value: guest_name },
+      {
+        label: 'Kehadiran',
+        value: ATTENDANCE_LABEL[attendance as RsvpEntry['attendance']] ?? attendance,
+      },
+    ];
+    if (attendance !== 'tidak_hadir') {
+      summary.push({ label: 'Jumlah Tamu', value: `${guest_count} orang` });
+      summary.push({
+        label: 'Acara',
+        value: EVENT_LABEL[event_choice as RsvpEntry['event_choice']] || event_choice,
+      });
+    }
+    if (message) {
+      summary.push({ label: 'Ucapan', value: message });
+    }
+
+    const confirmed = await openConfirmDialog('rsvp-confirm-dialog', {
+      title: 'Konfirmasi Data RSVP',
+      description: 'Pastikan data kehadiran dan ucapan Anda sudah sesuai sebelum dikirim.',
+      summary,
+      confirmLabel: 'Ya, Kirim',
+      cancelLabel: 'Periksa Lagi',
+    });
+    if (!confirmed) return;
 
     submitBtn.disabled = true;
     submitBtn.setAttribute('data-loading', 'true');

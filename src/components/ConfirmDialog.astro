@@ -1,0 +1,239 @@
+---
+interface Props {
+  id?: string;
+}
+
+const { id = 'confirm-dialog' } = Astro.props;
+const titleId = `${id}-title`;
+const descId = `${id}-desc`;
+---
+
+<dialog
+  id={id}
+  class="confirm-dialog"
+  aria-labelledby={titleId}
+  aria-describedby={descId}
+  {...({ closedby: 'any' } as Record<string, string>)}
+>
+  <div class="confirm-card">
+    <svg class="confirm-tick confirm-tick--tl" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M1 11V1h10" stroke="currentColor" stroke-width="1.1"></path>
+    </svg>
+    <svg class="confirm-tick confirm-tick--tr" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M11 11V1H1" stroke="currentColor" stroke-width="1.1"></path>
+    </svg>
+    <svg class="confirm-tick confirm-tick--bl" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M1 1v10h10" stroke="currentColor" stroke-width="1.1"></path>
+    </svg>
+    <svg class="confirm-tick confirm-tick--br" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M11 1v10H1" stroke="currentColor" stroke-width="1.1"></path>
+    </svg>
+
+    <div class="confirm-header">
+      <h3 id={titleId} class="confirm-title" data-confirm-title></h3>
+      <p id={descId} class="confirm-desc" data-confirm-desc hidden></p>
+    </div>
+
+    <dl class="confirm-summary" data-confirm-summary hidden></dl>
+
+    <div class="confirm-actions">
+      <button type="button" class="btn-outline-gold confirm-cancel" data-confirm-cancel>
+        <span>Batal</span>
+      </button>
+      <button type="button" class="btn-gold confirm-ok" data-confirm-ok>
+        <span>Ya, Lanjutkan</span>
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .confirm-dialog {
+    padding: 0;
+    margin: auto;
+    border: 0;
+    background: transparent;
+    color: var(--ink-ivory);
+    width: min(92vw, 460px);
+    max-height: 90dvh;
+    overflow: visible;
+  }
+
+  .confirm-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: clamp(22px, 4vw, 28px);
+    max-height: 88dvh;
+    overflow-y: auto;
+    border: 1px solid var(--hairline-gold-strong);
+    background: linear-gradient(
+      180deg,
+      rgba(36, 9, 13, 0.98) 0%,
+      rgba(22, 5, 8, 0.99) 100%
+    );
+    box-shadow: var(--shadow-plate);
+  }
+
+  .confirm-tick {
+    position: absolute;
+    color: var(--gold-bright);
+    opacity: 0.72;
+    pointer-events: none;
+  }
+  .confirm-tick--tl {
+    top: 4px;
+    left: 4px;
+  }
+  .confirm-tick--tr {
+    top: 4px;
+    right: 4px;
+  }
+  .confirm-tick--bl {
+    bottom: 4px;
+    left: 4px;
+  }
+  .confirm-tick--br {
+    bottom: 4px;
+    right: 4px;
+  }
+
+  .confirm-header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .confirm-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 1.65rem);
+    line-height: 1.18;
+    color: var(--gold-bright);
+    text-wrap: balance;
+  }
+
+  .confirm-desc {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ink-muted-dark);
+    text-wrap: pretty;
+  }
+
+  .confirm-desc[hidden] {
+    display: none;
+  }
+
+  .confirm-summary {
+    margin: 0;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border: 1px solid var(--hairline-gold);
+    border-radius: 2px;
+    background: rgba(16, 4, 6, 0.55);
+  }
+
+  .confirm-summary[hidden] {
+    display: none;
+  }
+
+  :global(.confirm-summary-row) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(212, 174, 94, 0.16);
+  }
+
+  :global(.confirm-summary-row:last-child) {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  :global(.confirm-summary dt) {
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-foil);
+  }
+
+  :global(.confirm-summary dd) {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--ink-ivory);
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+
+  .confirm-actions {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    padding-top: 4px;
+  }
+
+  .confirm-actions > button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  @media (min-width: 420px) {
+    .confirm-actions {
+      flex-direction: row;
+      justify-content: flex-end;
+    }
+
+    .confirm-actions > button {
+      width: auto;
+      min-width: 132px;
+    }
+  }
+
+  .btn-danger-solid {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 12px 22px;
+    border: 1px solid rgba(235, 138, 128, 0.55);
+    border-radius: 2px;
+    background: #8f2424;
+    color: var(--ink-ivory);
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition:
+      background-color 180ms var(--ease-ui),
+      border-color 180ms var(--ease-ui),
+      transform 100ms var(--ease-control);
+  }
+
+  .btn-danger-solid:hover:not(:disabled) {
+    background: #a92d2d;
+    border-color: rgba(255, 178, 168, 0.8);
+  }
+
+  .btn-danger-solid:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn-danger-solid:focus-visible {
+    outline: 2px solid var(--gold-bright);
+    outline-offset: 2px;
+  }
+</style>

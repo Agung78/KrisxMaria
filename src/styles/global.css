@@ -579,8 +579,9 @@ html.motion-ready [data-reveal]:not([data-reveal='mask']).is-in {
   border: 0 !important;
 }
 
-/* Portrait Lightbox top-layer animation & scroll containment (unscoped for @starting-style) */
-.portrait-dialog {
+/* Portrait Lightbox & Confirm Dialog top-layer animation & scroll containment (unscoped for @starting-style) */
+.portrait-dialog,
+.confirm-dialog {
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
   transition-duration: 240ms;
@@ -589,16 +590,19 @@ html.motion-ready [data-reveal]:not([data-reveal='mask']).is-in {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .portrait-dialog {
+  .portrait-dialog,
+  .confirm-dialog {
     transform: translateY(10px) scale(0.985);
   }
 }
 
-.portrait-dialog:modal {
+.portrait-dialog:modal,
+.confirm-dialog:modal {
   overscroll-behavior: contain;
 }
 
-.portrait-dialog::backdrop {
+.portrait-dialog::backdrop,
+.confirm-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
   background: rgba(16, 4, 6, 0.88);
@@ -611,34 +615,34 @@ html.motion-ready [data-reveal]:not([data-reveal='mask']).is-in {
   transition-behavior: allow-discrete;
 }
 
-:is(.portrait-dialog[open]):where(:not([data-closing])) {
+:is(.portrait-dialog[open], .confirm-dialog[open]):where(:not([data-closing])) {
   opacity: 1;
 }
 
 @starting-style {
-  :is(.portrait-dialog[open]):where(:not([data-closing])) {
+  :is(.portrait-dialog[open], .confirm-dialog[open]):where(:not([data-closing])) {
     opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.portrait-dialog[open]):where(:not([data-closing])) {
+  :is(.portrait-dialog[open], .confirm-dialog[open]):where(:not([data-closing])) {
     transform: translateY(0) scale(1);
   }
 
   @starting-style {
-    :is(.portrait-dialog[open]):where(:not([data-closing])) {
+    :is(.portrait-dialog[open], .confirm-dialog[open]):where(:not([data-closing])) {
       transform: translateY(10px) scale(0.985);
     }
   }
 }
 
-:is(.portrait-dialog[open]):where(:not([data-closing]))::backdrop {
+:is(.portrait-dialog[open], .confirm-dialog[open]):where(:not([data-closing]))::backdrop {
   opacity: 1;
 }
 
 @starting-style {
-  :is(.portrait-dialog[open]):where(:not([data-closing]))::backdrop {
+  :is(.portrait-dialog[open], .confirm-dialog[open]):where(:not([data-closing]))::backdrop {
     opacity: 0;
   }
 }
@@ -734,7 +738,9 @@ html.motion-ready [data-reveal]:not([data-reveal='mask']).is-in {
     display: none !important;
   }
   .portrait-dialog,
-  .portrait-dialog::backdrop {
+  .portrait-dialog::backdrop,
+  .confirm-dialog,
+  .confirm-dialog::backdrop {
     transform: none !important;
     transition-duration: 120ms;
   }
@@ -773,6 +779,7 @@ html.motion-ready [data-reveal]:not([data-reveal='mask']).is-in {
   .songket-rail,
   .skip-link,
   .portrait-dialog,
+  .confirm-dialog,
   .opening-actions,
   .venue-jumps,
   .copy-addr-btn,
