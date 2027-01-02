@@ -1,28 +1,8 @@
+import { copyText } from './clipboard';
+
 interface CommandEventLike extends Event {
   readonly command: string;
   readonly source: Element | null;
-}
-
-type LegacyDoc = Document & {
-  execCommand?: (commandId: string) => boolean;
-};
-
-function legacyCopy(text: string): boolean {
-  const previousFocus = document.activeElement as HTMLElement | null;
-  const field = Object.assign(document.createElement('textarea'), { value: text });
-  field.setAttribute('readonly', '');
-  field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
-  document.body.append(field);
-  field.select();
-  try {
-    const legacyExec = (document as LegacyDoc).execCommand;
-    return typeof legacyExec === 'function' ? legacyExec.call(document, 'copy') : false;
-  } catch {
-    return false;
-  } finally {
-    field.remove();
-    previousFocus?.focus({ preventScroll: true });
-  }
 }
 
 export function initCopyAddress(): void {
@@ -76,12 +56,8 @@ export function initCopyAddress(): void {
         ? target.value
         : target.innerText.trim();
     if (!text) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      reportCopy(button, true);
-    } catch {
-      reportCopy(button, legacyCopy(text));
-    }
+    const ok = await copyText(text);
+    reportCopy(button, ok);
   }
 
   if ('CommandEvent' in window) {

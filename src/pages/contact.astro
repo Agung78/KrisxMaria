@@ -36,6 +36,29 @@ import ConfirmDialog from '../components/ConfirmDialog.astro';
         </p>
       </header>
 
+      <section id="contact-auth-panel" class="panel-card" aria-labelledby="contact-auth-heading" hidden>
+        <h2 id="contact-auth-heading" class="panel-heading">Kunci Akses Daftar Tamu</h2>
+        <form id="contact-auth-form" class="guest-form">
+          <div class="field-group">
+            <label for="contact-admin-key" class="field-label">Kunci Akses Admin</label>
+            <input
+              id="contact-admin-key"
+              name="adminKey"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Masukkan kunci akses"
+              class="field-control"
+            />
+          </div>
+          <button type="submit" class="btn-gold form-submit">
+            <span>Buka Daftar Tamu</span>
+          </button>
+        </form>
+        <p id="contact-auth-error" class="auth-error" role="alert" hidden></p>
+      </section>
+
+      <div id="contact-workspace" class="contact-workspace">
       <section class="panel-card" aria-labelledby="add-guest-heading">
         <svg class="corner-tick corner-tick--tl" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
           <path d="M1 13V1h12" stroke="currentColor" stroke-width="1.25"></path>
@@ -168,6 +191,9 @@ import ConfirmDialog from '../components/ConfirmDialog.astro';
           <button type="button" id="copy-all-links-btn" class="btn-outline-gold" disabled>
             <span>Salin Semua Link</span>
           </button>
+          <button type="button" id="lock-contacts-btn" class="btn-outline-gold" hidden>
+            <span>Kunci</span>
+          </button>
           <button type="button" id="clear-all-btn" class="btn-ghost-danger" disabled>
             <span>Hapus Semua</span>
           </button>
@@ -176,6 +202,7 @@ import ConfirmDialog from '../components/ConfirmDialog.astro';
         <p id="guest-empty" class="guest-empty">Memuat daftar tamu...</p>
         <ul id="guest-list" class="guest-list"></ul>
       </section>
+      </div>
     </div>
 
     <div id="contact-toast" class="contact-toast" role="status" aria-live="polite"></div>
@@ -201,6 +228,27 @@ import ConfirmDialog from '../components/ConfirmDialog.astro';
     display: flex;
     flex-direction: column;
     gap: 20px;
+  }
+
+  .contact-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .contact-workspace[hidden] {
+    display: none;
+  }
+
+  .auth-error {
+    margin: 12px 0 0;
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    color: #f4b6b6;
+  }
+
+  .auth-error[hidden] {
+    display: none;
   }
 
   .contact-header {

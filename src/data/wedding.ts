@@ -14,7 +14,7 @@ export interface WeddingEvent {
 
 export interface PortraitEntry {
   id: string;
-  src: 'standing' | 'seated' | 'seated-sepia';
+  src: 'standing' | 'seated';
   alt: string;
   caption?: string;
 }

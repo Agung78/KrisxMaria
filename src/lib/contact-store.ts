@@ -1,6 +1,14 @@
 import { neon, type NeonQueryFunction } from '@neondatabase/serverless';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import {
+  DatabaseNotConfiguredError,
+  getDatabaseUrl,
+  isDevMode,
+  readDevStore,
+  writeDevStore,
+} from './db';
+
+export { DatabaseNotConfiguredError };
 
 export interface ContactEntry {
   id: number;
@@ -15,18 +23,15 @@ export interface CreateContactInput {
   phone: string;
 }
 
-export class DatabaseNotConfiguredError extends Error {
-  constructor() {
-    super('Daftar tamu belum tersedia karena database belum dikonfigurasi.');
-    this.name = 'DatabaseNotConfiguredError';
-  }
-}
+const CONTACTS_NOT_CONFIGURED_MSG =
+  'Daftar tamu belum tersedia karena database belum dikonfigurasi.';
 
-const DEV_STORE_PATH = resolve(process.cwd(), '.dev-contacts.json');
-let schemaReady = false;
+let schemaPromise: Promise<void> | null = null;
 
-function getDatabaseUrl(): string | undefined {
-  return process.env.DATABASE_URL || import.meta.env.DATABASE_URL || undefined;
+function getDevStorePath(): string {
+  return (
+    process.env.DEV_CONTACTS_STORE_PATH || resolve(process.cwd(), '.dev-contacts.json')
+  );
 }
 
 function normalizeRow(row: ContactEntry): ContactEntry {
@@ -42,33 +47,25 @@ function normalizeRow(row: ContactEntry): ContactEntry {
   };
 }
 
-function readDevStore(): ContactEntry[] {
-  if (!existsSync(DEV_STORE_PATH)) return [];
-  try {
-    const raw = readFileSync(DEV_STORE_PATH, 'utf-8');
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as ContactEntry[]) : [];
-  } catch {
-    return [];
+async function ensureSchema(sql: NeonQueryFunction<false, false>): Promise<void> {
+  if (process.env.SKIP_SCHEMA_INIT === '1') return;
+  if (!schemaPromise) {
+    schemaPromise = (async () => {
+      await sql`
+        CREATE TABLE IF NOT EXISTS contacts (
+          id SERIAL PRIMARY KEY,
+          guest_name TEXT NOT NULL,
+          phone TEXT NOT NULL DEFAULT '',
+          sent BOOLEAN NOT NULL DEFAULT FALSE,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+    })().catch((err) => {
+      schemaPromise = null;
+      throw err;
+    });
   }
-}
-
-function writeDevStore(entries: ContactEntry[]): void {
-  writeFileSync(DEV_STORE_PATH, JSON.stringify(entries, null, 2), 'utf-8');
-}
-
-async function ensureSchema(sql: NeonQueryFunction<false, false>) {
-  if (schemaReady) return;
-  await sql`
-    CREATE TABLE IF NOT EXISTS contacts (
-      id SERIAL PRIMARY KEY,
-      guest_name TEXT NOT NULL,
-      phone TEXT NOT NULL DEFAULT '',
-      sent BOOLEAN NOT NULL DEFAULT FALSE,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `;
-  schemaReady = true;
+  await schemaPromise;
 }
 
 export async function listContacts(): Promise<{
@@ -77,8 +74,8 @@ export async function listContacts(): Promise<{
 }> {
   const url = getDatabaseUrl();
   if (!url) {
-    if (import.meta.env.DEV) {
-      const contacts = readDevStore().sort((a, b) => {
+    if (isDevMode()) {
+      const contacts = readDevStore<ContactEntry>(getDevStorePath()).sort((a, b) => {
         const diff = Date.parse(b.created_at) - Date.parse(a.created_at);
         return diff !== 0 ? diff : b.id - a.id;
       });
@@ -87,7 +84,7 @@ export async function listContacts(): Promise<{
         storage: 'local-dev',
       };
     }
-    throw new DatabaseNotConfiguredError();
+    throw new DatabaseNotConfiguredError(CONTACTS_NOT_CONFIGURED_MSG);
   }
 
   const sql = neon(url);
@@ -112,8 +109,9 @@ export async function createContacts(items: CreateContactInput[]): Promise<{
 }> {
   const url = getDatabaseUrl();
   if (!url) {
-    if (import.meta.env.DEV) {
-      const existing = readDevStore();
+    if (isDevMode()) {
+      const storePath = getDevStorePath();
+      const existing = readDevStore<ContactEntry>(storePath);
       let nextId = existing.reduce((max, item) => Math.max(max, item.id || 0), 0);
       const now = Date.now();
       const created: ContactEntry[] = items.map((item, idx) => {
@@ -127,32 +125,29 @@ export async function createContacts(items: CreateContactInput[]): Promise<{
         };
       });
       const ordered = [...created].reverse();
-      writeDevStore([...ordered, ...existing]);
+      writeDevStore(storePath, [...ordered, ...existing]);
       return {
         created: ordered,
         storage: 'local-dev',
       };
     }
-    throw new DatabaseNotConfiguredError();
+    throw new DatabaseNotConfiguredError(CONTACTS_NOT_CONFIGURED_MSG);
   }
 
   const sql = neon(url);
   await ensureSchema(sql);
 
-  const created: ContactEntry[] = [];
-  for (const item of items) {
-    const inserted = (await sql`
-      INSERT INTO contacts (guest_name, phone, sent)
-      VALUES (${item.guest_name}, ${item.phone}, FALSE)
-      RETURNING id, guest_name, phone, sent, created_at
-    `) as ContactEntry[];
-    if (inserted[0]) {
-      created.push(normalizeRow(inserted[0]));
-    }
-  }
+  const names = items.map((i) => i.guest_name);
+  const phones = items.map((i) => i.phone);
+  const inserted = (await sql`
+    INSERT INTO contacts (guest_name, phone, sent)
+    SELECT name, phone, FALSE
+    FROM unnest(${names}::text[], ${phones}::text[]) AS t(name, phone)
+    RETURNING id, guest_name, phone, sent, created_at
+  `) as ContactEntry[];
 
   return {
-    created: created.reverse(),
+    created: inserted.map(normalizeRow).reverse(),
     storage: 'postgres',
   };
 }
@@ -166,17 +161,18 @@ export async function updateContactSent(
 }> {
   const url = getDatabaseUrl();
   if (!url) {
-    if (import.meta.env.DEV) {
-      const existing = readDevStore();
+    if (isDevMode()) {
+      const storePath = getDevStorePath();
+      const existing = readDevStore<ContactEntry>(storePath);
       const target = existing.find((item) => item.id === id);
       if (!target) {
         return { contact: null, storage: 'local-dev' };
       }
       target.sent = sent;
-      writeDevStore(existing);
+      writeDevStore(storePath, existing);
       return { contact: target, storage: 'local-dev' };
     }
-    throw new DatabaseNotConfiguredError();
+    throw new DatabaseNotConfiguredError(CONTACTS_NOT_CONFIGURED_MSG);
   }
 
   const sql = neon(url);
@@ -201,16 +197,17 @@ export async function deleteContact(id: number): Promise<{
 }> {
   const url = getDatabaseUrl();
   if (!url) {
-    if (import.meta.env.DEV) {
-      const existing = readDevStore();
+    if (isDevMode()) {
+      const storePath = getDevStorePath();
+      const existing = readDevStore<ContactEntry>(storePath);
       const filtered = existing.filter((item) => item.id !== id);
       if (filtered.length === existing.length) {
         return { deleted: false, storage: 'local-dev' };
       }
-      writeDevStore(filtered);
+      writeDevStore(storePath, filtered);
       return { deleted: true, storage: 'local-dev' };
     }
-    throw new DatabaseNotConfiguredError();
+    throw new DatabaseNotConfiguredError(CONTACTS_NOT_CONFIGURED_MSG);
   }
 
   const sql = neon(url);
@@ -234,12 +231,13 @@ export async function deleteAllContacts(): Promise<{
 }> {
   const url = getDatabaseUrl();
   if (!url) {
-    if (import.meta.env.DEV) {
-      const existing = readDevStore();
-      writeDevStore([]);
+    if (isDevMode()) {
+      const storePath = getDevStorePath();
+      const existing = readDevStore<ContactEntry>(storePath);
+      writeDevStore(storePath, []);
       return { deletedCount: existing.length, storage: 'local-dev' };
     }
-    throw new DatabaseNotConfiguredError();
+    throw new DatabaseNotConfiguredError(CONTACTS_NOT_CONFIGURED_MSG);
   }
 
   const sql = neon(url);

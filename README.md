@@ -27,7 +27,8 @@ Nama tamu akan otomatis muncul pada sampul gerbang Candi Bentar **dan** mengisi 
 
 1. Push repo ini ke GitHub dan import ke **Vercel** (framework terdeteksi otomatis sebagai **Astro**).
 2. Di dashboard project Vercel → tab **Storage** → **Create Database** → pilih **Neon** (Free Tier: 0.5 GB gratis selamanya, tanpa kartu kredit).
-3. Vercel otomatis menambahkan environment variable `DATABASE_URL`. Jalankan **Redeploy** sekali — tabel `rsvps` akan dibuat otomatis saat request pertama ke `/api/rsvp`.
+3. Vercel otomatis menambahkan environment variable `DATABASE_URL`. Tambahkan juga `CONTACTS_ADMIN_KEY` (kunci rahasia untuk membuka halaman `/contact` dan `/api/contacts` di produksi).
+4. Jalankan **Redeploy** sekali. Tabel `rsvps` dan `contacts` dibuat otomatis saat request pertama, atau jalankan [db/schema.sql](db/schema.sql) sekali di Neon SQL Editor lalu set `SKIP_SCHEMA_INIT=1` untuk menghindari DDL di cold start.
 
 ## Menambahkan Foto Pre-Wedding Baru
 

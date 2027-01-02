@@ -1,6 +1,8 @@
+import { copyText } from './clipboard';
 import { openConfirmDialog } from './confirm-dialog';
 
 const TEMPLATE_STORAGE_KEY = 'krisxmaria_wa_template_v1';
+const ADMIN_KEY_STORAGE_KEY = 'krisxmaria_contacts_key_v1';
 const MAX_GUEST_NAME_LENGTH = 80;
 const API_URL = '/api/contacts';
 
@@ -25,6 +27,14 @@ interface GuestContact {
   phone: string;
   sent: boolean;
   created_at: string;
+}
+
+interface CardCallbacks {
+  getTemplate: () => string;
+  onToggleSent: (id: number) => void;
+  onMarkSent: (id: number, keepalive?: boolean) => void;
+  onDelete: (id: number) => void;
+  onToast: (message: string) => void;
 }
 
 function sanitizeName(raw: string): string {
@@ -57,34 +67,6 @@ function buildWhatsAppUrl(phone: string, message: string): string {
   return url.toString();
 }
 
-async function copyText(text: string): Promise<boolean> {
-  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // Fallback below for restricted clipboard contexts
-    }
-  }
-
-  const textarea = document.createElement('textarea');
-  textarea.value = text;
-  textarea.setAttribute('readonly', '');
-  textarea.style.position = 'fixed';
-  textarea.style.left = '-9999px';
-  textarea.style.opacity = '0';
-  document.body.appendChild(textarea);
-  textarea.select();
-  let ok = false;
-  try {
-    ok = document.execCommand('copy');
-  } catch {
-    ok = false;
-  }
-  document.body.removeChild(textarea);
-  return ok;
-}
-
 function loadTemplate(): string {
   try {
     const saved = window.localStorage.getItem(TEMPLATE_STORAGE_KEY);
@@ -103,6 +85,26 @@ function saveTemplate(template: string): void {
   }
 }
 
+function loadAdminKey(): string {
+  try {
+    return window.sessionStorage.getItem(ADMIN_KEY_STORAGE_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function saveAdminKey(key: string): void {
+  try {
+    if (key) {
+      window.sessionStorage.setItem(ADMIN_KEY_STORAGE_KEY, key);
+    } else {
+      window.sessionStorage.removeItem(ADMIN_KEY_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 async function extractError(res: Response, fallback: string): Promise<string> {
   try {
     const data = await res.json();
@@ -115,7 +117,186 @@ async function extractError(res: Response, fallback: string): Promise<string> {
   return fallback;
 }
 
+function createActionButton(
+  label: string,
+  className: string,
+  onClick: () => void,
+): HTMLButtonElement {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = className;
+  const span = document.createElement('span');
+  span.textContent = label;
+  btn.appendChild(span);
+  btn.addEventListener('click', onClick);
+  return btn;
+}
+
+function createContactsApi(getKey: () => string, onUnauthorized: (msg: string) => void) {
+  function headers(withJson = false): Record<string, string> {
+    const h: Record<string, string> = {};
+    if (withJson) h['Content-Type'] = 'application/json';
+    const key = getKey();
+    if (key) h['X-Admin-Key'] = key;
+    return h;
+  }
+
+  async function request(url: string, init: RequestInit): Promise<Response | null> {
+    const res = await fetch(url, init);
+    if (res.status === 401) {
+      const msg = await extractError(res, 'Kunci akses tidak valid.');
+      onUnauthorized(msg);
+      return null;
+    }
+    return res;
+  }
+
+  return {
+    list: () =>
+      request(API_URL, {
+        cache: 'no-store',
+        headers: headers(false),
+      }),
+    create: (payload: Record<string, unknown>) =>
+      request(API_URL, {
+        method: 'POST',
+        headers: headers(true),
+        body: JSON.stringify(payload),
+      }),
+    updateSent: (id: number, sent: boolean, keepalive = false) =>
+      request(API_URL, {
+        method: 'PATCH',
+        headers: headers(true),
+        body: JSON.stringify({ id, sent }),
+        keepalive,
+      }),
+    remove: (id: number) =>
+      request(`${API_URL}?id=${encodeURIComponent(String(id))}`, {
+        method: 'DELETE',
+        headers: headers(false),
+      }),
+    removeAll: () =>
+      request(API_URL, {
+        method: 'DELETE',
+        headers: headers(true),
+        body: JSON.stringify({ all: true }),
+      }),
+  };
+}
+
+function createContactCard(contact: GuestContact, cb: CardCallbacks): HTMLLIElement {
+  const inviteUrl = buildInviteUrl(contact.guest_name);
+
+  const card = document.createElement('li');
+  card.className = contact.sent ? 'guest-card is-sent' : 'guest-card';
+
+  const topRow = document.createElement('div');
+  topRow.className = 'guest-card-top';
+
+  const meta = document.createElement('div');
+  meta.className = 'guest-meta';
+
+  const nameEl = document.createElement('p');
+  nameEl.className = 'guest-name';
+  nameEl.textContent = contact.guest_name;
+  meta.appendChild(nameEl);
+
+  if (contact.phone) {
+    const phoneEl = document.createElement('p');
+    phoneEl.className = 'guest-phone';
+    phoneEl.textContent = `+${contact.phone}`;
+    meta.appendChild(phoneEl);
+  }
+
+  const statusBtn = document.createElement('button');
+  statusBtn.type = 'button';
+  statusBtn.className = contact.sent ? 'status-badge is-sent' : 'status-badge';
+  statusBtn.textContent = contact.sent ? 'Terkirim' : 'Belum Dikirim';
+  statusBtn.title = 'Klik untuk ubah status pengiriman';
+  statusBtn.addEventListener('click', () => cb.onToggleSent(contact.id));
+
+  topRow.appendChild(meta);
+  topRow.appendChild(statusBtn);
+
+  const urlBox = document.createElement('div');
+  urlBox.className = 'guest-url';
+  urlBox.textContent = inviteUrl;
+
+  const actions = document.createElement('div');
+  actions.className = 'guest-actions';
+
+  actions.appendChild(
+    createActionButton('Salin Link', 'btn-outline-gold guest-action-btn', async () => {
+      const ok = await copyText(inviteUrl);
+      cb.onToast(ok ? `Link disalin: ${contact.guest_name}` : 'Gagal menyalin link.');
+    }),
+  );
+
+  actions.appendChild(
+    createActionButton('Salin Pesan', 'btn-outline-gold guest-action-btn', async () => {
+      const msg = renderMessage(cb.getTemplate(), contact.guest_name, inviteUrl);
+      const ok = await copyText(msg);
+      if (ok) {
+        cb.onToast(`Pesan WA disalin: ${contact.guest_name}`);
+        cb.onMarkSent(contact.id);
+      } else {
+        cb.onToast('Gagal menyalin pesan.');
+      }
+    }),
+  );
+
+  const waLink = document.createElement('a');
+  waLink.className = 'btn-gold guest-action-btn';
+  waLink.href = buildWhatsAppUrl(
+    contact.phone,
+    renderMessage(cb.getTemplate(), contact.guest_name, inviteUrl),
+  );
+  waLink.target = '_blank';
+  waLink.rel = 'noopener noreferrer';
+  const waSpan = document.createElement('span');
+  waSpan.textContent = 'Kirim WA';
+  waLink.appendChild(waSpan);
+  waLink.addEventListener('click', () => {
+    // Refresh href with latest template synchronously; defer state re-render
+    // so the anchor is not detached during its own click event.
+    waLink.href = buildWhatsAppUrl(
+      contact.phone,
+      renderMessage(cb.getTemplate(), contact.guest_name, inviteUrl),
+    );
+    window.setTimeout(() => cb.onMarkSent(contact.id, true), 0);
+  });
+  actions.appendChild(waLink);
+
+  const previewLink = document.createElement('a');
+  previewLink.className = 'btn-outline-gold guest-action-btn';
+  previewLink.href = inviteUrl;
+  previewLink.target = '_blank';
+  previewLink.rel = 'noopener noreferrer';
+  const previewSpan = document.createElement('span');
+  previewSpan.textContent = 'Pratinjau';
+  previewLink.appendChild(previewSpan);
+  actions.appendChild(previewLink);
+
+  actions.appendChild(
+    createActionButton('Hapus', 'btn-ghost-danger guest-action-btn', () =>
+      cb.onDelete(contact.id),
+    ),
+  );
+
+  card.appendChild(topRow);
+  card.appendChild(urlBox);
+  card.appendChild(actions);
+  return card;
+}
+
 export function initContactManager(): void {
+  const authPanel = document.getElementById('contact-auth-panel');
+  const authForm = document.getElementById('contact-auth-form') as HTMLFormElement | null;
+  const authKeyInput = document.getElementById('contact-admin-key') as HTMLInputElement | null;
+  const authErrorEl = document.getElementById('contact-auth-error');
+  const workspaceEl = document.getElementById('contact-workspace');
+  const lockBtn = document.getElementById('lock-contacts-btn') as HTMLButtonElement | null;
+
   const form = document.getElementById('add-guest-form') as HTMLFormElement | null;
   const nameInput = document.getElementById('guest-name-input') as HTMLInputElement | null;
   const phoneInput = document.getElementById('guest-phone-input') as HTMLInputElement | null;
@@ -141,6 +322,7 @@ export function initContactManager(): void {
 
   let contacts: GuestContact[] = [];
   let currentTemplate = loadTemplate();
+  let adminKey = loadAdminKey();
   let activeFilter: FilterMode = 'all';
   let searchQuery = '';
   let toastTimer: number | null = null;
@@ -151,6 +333,36 @@ export function initContactManager(): void {
   if (templateInput) {
     templateInput.value = currentTemplate;
   }
+
+  function showAuthGate(errorMessage?: string): void {
+    if (workspaceEl) workspaceEl.hidden = true;
+    if (authPanel) authPanel.hidden = false;
+    if (lockBtn) lockBtn.hidden = true;
+    if (authErrorEl) {
+      authErrorEl.textContent = errorMessage ?? '';
+      authErrorEl.hidden = !errorMessage;
+    }
+    authKeyInput?.focus();
+  }
+
+  function showWorkspace(): void {
+    if (authPanel) authPanel.hidden = true;
+    if (workspaceEl) workspaceEl.hidden = false;
+    if (authErrorEl) {
+      authErrorEl.textContent = '';
+      authErrorEl.hidden = true;
+    }
+    if (lockBtn) lockBtn.hidden = adminKey.length === 0;
+  }
+
+  const api = createContactsApi(
+    () => adminKey,
+    (msg) => {
+      adminKey = '';
+      saveAdminKey('');
+      showAuthGate(msg);
+    },
+  );
 
   function showToast(message: string): void {
     if (!toastEl) return;
@@ -182,17 +394,6 @@ export function initContactManager(): void {
     }
   }
 
-  function createButton(label: string, className: string, onClick: () => void): HTMLButtonElement {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = className;
-    const span = document.createElement('span');
-    span.textContent = label;
-    btn.appendChild(span);
-    btn.addEventListener('click', onClick);
-    return btn;
-  }
-
   function updateStats(): void {
     const total = contacts.length;
     const sent = contacts.filter((c) => c.sent).length;
@@ -219,10 +420,17 @@ export function initContactManager(): void {
     });
   }
 
+  const cardCallbacks: CardCallbacks = {
+    getTemplate: () => currentTemplate,
+    onToggleSent: (id) => void toggleSent(id),
+    onMarkSent: (id, keepalive) => void markAsSent(id, keepalive),
+    onDelete: (id) => void removeContact(id),
+    onToast: showToast,
+  };
+
   function render(): void {
     if (!listEl || !emptyEl) return;
     updateStats();
-
     listEl.replaceChildren();
 
     if (loading) {
@@ -241,113 +449,16 @@ export function initContactManager(): void {
 
     if (visible.length === 0) {
       emptyEl.hidden = false;
-      if (contacts.length === 0) {
-        emptyEl.textContent = 'Belum ada tamu. Tambahkan nama tamu di atas untuk membuat tautan.';
-      } else {
-        emptyEl.textContent = 'Tidak ada tamu yang cocok dengan filter atau pencarian.';
-      }
+      emptyEl.textContent =
+        contacts.length === 0
+          ? 'Belum ada tamu. Tambahkan nama tamu di atas untuk membuat tautan.'
+          : 'Tidak ada tamu yang cocok dengan filter atau pencarian.';
       return;
     }
 
     emptyEl.hidden = true;
-
     for (const contact of visible) {
-      const inviteUrl = buildInviteUrl(contact.guest_name);
-      const waMessage = renderMessage(currentTemplate, contact.guest_name, inviteUrl);
-      const waUrl = buildWhatsAppUrl(contact.phone, waMessage);
-
-      const card = document.createElement('li');
-      card.className = contact.sent ? 'guest-card is-sent' : 'guest-card';
-
-      const topRow = document.createElement('div');
-      topRow.className = 'guest-card-top';
-
-      const meta = document.createElement('div');
-      meta.className = 'guest-meta';
-
-      const nameEl = document.createElement('p');
-      nameEl.className = 'guest-name';
-      nameEl.textContent = contact.guest_name;
-      meta.appendChild(nameEl);
-
-      if (contact.phone) {
-        const phoneEl = document.createElement('p');
-        phoneEl.className = 'guest-phone';
-        phoneEl.textContent = `+${contact.phone}`;
-        meta.appendChild(phoneEl);
-      }
-
-      const statusBtn = document.createElement('button');
-      statusBtn.type = 'button';
-      statusBtn.className = contact.sent ? 'status-badge is-sent' : 'status-badge';
-      statusBtn.textContent = contact.sent ? 'Terkirim' : 'Belum Dikirim';
-      statusBtn.title = 'Klik untuk ubah status pengiriman';
-      statusBtn.addEventListener('click', () => {
-        void toggleSent(contact.id);
-      });
-
-      topRow.appendChild(meta);
-      topRow.appendChild(statusBtn);
-
-      const urlBox = document.createElement('div');
-      urlBox.className = 'guest-url';
-      urlBox.textContent = inviteUrl;
-
-      const actions = document.createElement('div');
-      actions.className = 'guest-actions';
-
-      actions.appendChild(
-        createButton('Salin Link', 'btn-outline-gold guest-action-btn', async () => {
-          const ok = await copyText(inviteUrl);
-          showToast(ok ? `Link disalin: ${contact.guest_name}` : 'Gagal menyalin link.');
-        }),
-      );
-
-      actions.appendChild(
-        createButton('Salin Pesan', 'btn-outline-gold guest-action-btn', async () => {
-          const ok = await copyText(waMessage);
-          if (ok) {
-            showToast(`Pesan WA disalin: ${contact.guest_name}`);
-            void markAsSent(contact.id);
-          } else {
-            showToast('Gagal menyalin pesan.');
-          }
-        }),
-      );
-
-      const waLink = document.createElement('a');
-      waLink.className = 'btn-gold guest-action-btn';
-      waLink.href = waUrl;
-      waLink.target = '_blank';
-      waLink.rel = 'noopener noreferrer';
-      const waSpan = document.createElement('span');
-      waSpan.textContent = 'Kirim WA';
-      waLink.appendChild(waSpan);
-      waLink.addEventListener('click', () => {
-        void markAsSent(contact.id, true);
-      });
-      actions.appendChild(waLink);
-
-      const previewLink = document.createElement('a');
-      previewLink.className = 'btn-outline-gold guest-action-btn';
-      previewLink.href = inviteUrl;
-      previewLink.target = '_blank';
-      previewLink.rel = 'noopener noreferrer';
-      const previewSpan = document.createElement('span');
-      previewSpan.textContent = 'Pratinjau';
-      previewLink.appendChild(previewSpan);
-      actions.appendChild(previewLink);
-
-      actions.appendChild(
-        createButton('Hapus', 'btn-ghost-danger guest-action-btn', () => {
-          void removeContact(contact.id);
-        }),
-      );
-
-      card.appendChild(topRow);
-      card.appendChild(urlBox);
-      card.appendChild(actions);
-      listEl.appendChild(card);
+      listEl.appendChild(createContactCard(contact, cardCallbacks));
     }
   }
 
@@ -359,7 +470,8 @@ export function initContactManager(): void {
     render();
 
     try {
-      const res = await fetch(API_URL, { cache: 'no-store' });
+      const res = await api.list();
+      if (!res) return;
       if (!res.ok) {
         const msg = await extractError(res, 'Gagal memuat daftar tamu dari server.');
         loadError = msg;
@@ -371,6 +483,7 @@ export function initContactManager(): void {
         contacts?: GuestContact[];
         storage?: StorageMode;
       };
+      showWorkspace();
       contacts = Array.isArray(data.contacts) ? data.contacts : [];
       setSyncStatus(data.storage === 'local-dev' ? 'local-dev' : 'postgres');
       if (showFeedback) {
@@ -394,12 +507,8 @@ export function initContactManager(): void {
     render();
 
     try {
-      const res = await fetch(API_URL, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, sent: true }),
-        keepalive,
-      });
+      const res = await api.updateSent(id, true, keepalive);
+      if (!res) return;
       if (!res.ok) {
         target.sent = false;
         render();
@@ -421,11 +530,8 @@ export function initContactManager(): void {
     render();
 
     try {
-      const res = await fetch(API_URL, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, sent: next }),
-      });
+      const res = await api.updateSent(id, next);
+      if (!res) return;
       if (!res.ok) {
         target.sent = prev;
         render();
@@ -441,9 +547,8 @@ export function initContactManager(): void {
   }
 
   async function removeContact(id: number): Promise<void> {
-    const idx = contacts.findIndex((c) => c.id === id);
-    if (idx === -1) return;
-    const removed = contacts[idx];
+    const removed = contacts.find((c) => c.id === id);
+    if (!removed) return;
 
     const confirmed = await openConfirmDialog('contact-confirm-dialog', {
       title: 'Hapus Tamu?',
@@ -456,9 +561,8 @@ export function initContactManager(): void {
     if (!confirmed) return;
 
     try {
-      const res = await fetch(`${API_URL}?id=${encodeURIComponent(String(id))}`, {
-        method: 'DELETE',
-      });
+      const res = await api.remove(id);
+      if (!res) return;
       if (!res.ok) {
         showToast(await extractError(res, 'Gagal menghapus tamu.'));
         return;
@@ -470,6 +574,24 @@ export function initContactManager(): void {
       showToast('Gagal menghubungi server untuk menghapus tamu.');
     }
   }
+
+  authForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const key = authKeyInput?.value.trim() ?? '';
+    if (!key) return;
+    adminKey = key;
+    saveAdminKey(key);
+    await loadFromServer(false);
+  });
+
+  lockBtn?.addEventListener('click', () => {
+    adminKey = '';
+    saveAdminKey('');
+    contacts = [];
+    if (authKeyInput) authKeyInput.value = '';
+    render();
+    showAuthGate();
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -499,11 +621,8 @@ export function initContactManager(): void {
     if (submitBtn) submitBtn.disabled = true;
 
     try {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ guest_name: guestName, phone }),
-      });
+      const res = await api.create({ guest_name: guestName, phone });
+      if (!res) return;
       if (!res.ok) {
         showToast(await extractError(res, 'Gagal menambahkan tamu.'));
         return;
@@ -567,11 +686,8 @@ export function initContactManager(): void {
 
       bulkAddBtn.disabled = true;
       try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ guests }),
-        });
+        const res = await api.create({ guests });
+        if (!res) return;
         if (!res.ok) {
           showToast(await extractError(res, 'Gagal menambahkan daftar tamu.'));
           return;
@@ -601,7 +717,6 @@ export function initContactManager(): void {
     templateInput.addEventListener('input', () => {
       currentTemplate = templateInput.value;
       saveTemplate(currentTemplate);
-      render();
     });
   }
 
@@ -619,7 +734,6 @@ export function initContactManager(): void {
       currentTemplate = DEFAULT_WA_TEMPLATE;
       templateInput.value = DEFAULT_WA_TEMPLATE;
       saveTemplate(DEFAULT_WA_TEMPLATE);
-      render();
       showToast('Template pesan dikembalikan ke awal.');
     });
   }
@@ -667,7 +781,8 @@ export function initContactManager(): void {
       if (contacts.length === 0) return;
       const confirmed = await openConfirmDialog('contact-confirm-dialog', {
         title: 'Hapus Semua Daftar Tamu?',
-        description: 'Semua data tamu di database akan dihapus permanen dan tidak dapat dibatalkan.',
+        description:
+          'Semua data tamu di database akan dihapus permanen dan tidak dapat dibatalkan.',
         summary: [{ label: 'Total Tamu', value: `${contacts.length} tamu` }],
         confirmLabel: 'Ya, Hapus Semua',
         cancelLabel: 'Batal',
@@ -677,11 +792,8 @@ export function initContactManager(): void {
 
       clearAllBtn.disabled = true;
       try {
-        const res = await fetch(API_URL, {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ all: true }),
-        });
+        const res = await api.removeAll();
+        if (!res) return;
         if (!res.ok) {
           showToast(await extractError(res, 'Gagal menghapus semua daftar tamu.'));
           return;

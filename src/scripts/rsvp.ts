@@ -67,27 +67,52 @@ function createTimeoutSignal(ms: number): AbortSignal | undefined {
     : undefined;
 }
 
-export function initRsvp(prefersReducedMotion: boolean): void {
-  const form = document.getElementById('rsvp-form') as HTMLFormElement | null;
-  const rsvpNameInput = document.getElementById('rsvp-name') as HTMLInputElement | null;
-  const submitBtn = document.getElementById('rsvp-submit') as HTMLButtonElement | null;
-  const submitLabel = submitBtn?.querySelector<HTMLElement>('.rsvp-submit-label');
-  const feedbackEl = document.getElementById('rsvp-feedback');
-  const attendingFields = document.getElementById('attending-fields');
-  const messageInput = document.getElementById('rsvp-message') as HTMLTextAreaElement | null;
-  const charCountEl = document.getElementById('rsvp-char-count');
-  const wishesList = document.getElementById('wishes-list');
-  const wishesFilterBar = document.getElementById('wishes-filter');
-  const statGuests = document.getElementById('stat-guests');
-  const statWishes = document.getElementById('stat-wishes');
+function createWishArticle(entry: RsvpEntry, isHighlighted: boolean): HTMLElement {
+  const article = document.createElement('article');
+  article.className = isHighlighted ? 'wish-entry wish-entry--new' : 'wish-entry';
 
-  let allEntries: RsvpEntry[] = [];
-  let activeFilter: WishFilter = 'all';
-  let highlightEntryId: number | null = null;
-  let lastSummaryGuests: number | null = null;
-  let lastSummaryWishes: number | null = null;
+  const meta = document.createElement('div');
+  meta.className = 'wish-meta';
 
-  // Accessible :user-invalid ARIA sync (with WeakMap fallback for older browsers)
+  const name = document.createElement('span');
+  name.className = 'wish-name';
+  name.textContent = entry.guest_name;
+
+  const status = document.createElement('span');
+  status.className = `wish-status wish-status--${entry.attendance}`;
+  status.textContent = ATTENDANCE_LABEL[entry.attendance] ?? entry.attendance;
+
+  meta.appendChild(name);
+  meta.appendChild(status);
+  article.appendChild(meta);
+
+  if (entry.message && entry.message.trim().length > 0) {
+    const msg = document.createElement('p');
+    msg.className = 'wish-message';
+    msg.textContent = entry.message;
+    article.appendChild(msg);
+  }
+
+  const subParts: string[] = [];
+  if (entry.attendance !== 'tidak_hadir') {
+    subParts.push(`${entry.guest_count} orang`);
+    const evText = EVENT_LABEL[entry.event_choice];
+    if (evText) subParts.push(evText);
+  }
+  const rel = formatRelativeId(entry.created_at);
+  if (rel) subParts.push(rel);
+
+  if (subParts.length > 0) {
+    const time = document.createElement('span');
+    time.className = 'wish-time';
+    time.textContent = subParts.join(' · ');
+    article.appendChild(time);
+  }
+
+  return article;
+}
+
+function initFormValidity(form: HTMLFormElement | null) {
   const formAnnouncer = document.createElement('div');
   formAnnouncer.setAttribute('aria-live', 'polite');
   formAnnouncer.className = 'sr-only';
@@ -117,7 +142,9 @@ export function initRsvp(prefersReducedMotion: boolean): void {
     return (copy.textContent || '').replace(/\s+/g, ' ').trim();
   };
 
-  const announceFieldError = (el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
+  const announceFieldError = (
+    el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
+  ) => {
     const errorId = el.dataset.error;
     const errorEl = errorId ? document.getElementById(errorId) : null;
     if (!errorEl) return;
@@ -227,6 +254,31 @@ export function initRsvp(prefersReducedMotion: boolean): void {
       true,
     );
   }
+
+  return { setFieldInvalidState };
+}
+
+export function initRsvp(prefersReducedMotion: boolean): void {
+  const form = document.getElementById('rsvp-form') as HTMLFormElement | null;
+  const rsvpNameInput = document.getElementById('rsvp-name') as HTMLInputElement | null;
+  const submitBtn = document.getElementById('rsvp-submit') as HTMLButtonElement | null;
+  const submitLabel = submitBtn?.querySelector<HTMLElement>('.rsvp-submit-label');
+  const feedbackEl = document.getElementById('rsvp-feedback');
+  const attendingFields = document.getElementById('attending-fields');
+  const messageInput = document.getElementById('rsvp-message') as HTMLTextAreaElement | null;
+  const charCountEl = document.getElementById('rsvp-char-count');
+  const wishesList = document.getElementById('wishes-list');
+  const wishesFilterBar = document.getElementById('wishes-filter');
+  const statGuests = document.getElementById('stat-guests');
+  const statWishes = document.getElementById('stat-wishes');
+
+  let allEntries: RsvpEntry[] = [];
+  let activeFilter: WishFilter = 'all';
+  let highlightEntryId: number | null = null;
+  let lastSummaryGuests: number | null = null;
+  let lastSummaryWishes: number | null = null;
+
+  const { setFieldInvalidState } = initFormValidity(form);
 
   function setFeedback(text: string, kind: 'error' | 'success' | '') {
     if (!feedbackEl) return;
@@ -357,51 +409,9 @@ export function initRsvp(prefersReducedMotion: boolean): void {
     }
 
     for (const entry of filtered) {
-      const article = document.createElement('article');
-      article.className =
-        highlightEntryId !== null && entry.id === highlightEntryId
-          ? 'wish-entry wish-entry--new'
-          : 'wish-entry';
-
-      const meta = document.createElement('div');
-      meta.className = 'wish-meta';
-
-      const name = document.createElement('span');
-      name.className = 'wish-name';
-      name.textContent = entry.guest_name;
-
-      const status = document.createElement('span');
-      status.className = `wish-status wish-status--${entry.attendance}`;
-      status.textContent = ATTENDANCE_LABEL[entry.attendance] ?? entry.attendance;
-
-      meta.appendChild(name);
-      meta.appendChild(status);
-      article.appendChild(meta);
-
-      if (entry.message && entry.message.trim().length > 0) {
-        const msg = document.createElement('p');
-        msg.className = 'wish-message';
-        msg.textContent = entry.message;
-        article.appendChild(msg);
-      }
-
-      const subParts: string[] = [];
-      if (entry.attendance !== 'tidak_hadir') {
-        subParts.push(`${entry.guest_count} orang`);
-        const evText = EVENT_LABEL[entry.event_choice];
-        if (evText) subParts.push(evText);
-      }
-      const rel = formatRelativeId(entry.created_at);
-      if (rel) subParts.push(rel);
-
-      if (subParts.length > 0) {
-        const time = document.createElement('span');
-        time.className = 'wish-time';
-        time.textContent = subParts.join(' · ');
-        article.appendChild(time);
-      }
-
-      wishesList.appendChild(article);
+      wishesList.appendChild(
+        createWishArticle(entry, highlightEntryId !== null && entry.id === highlightEntryId),
+      );
     }
 
     requestAnimationFrame(syncWishesFadeSentinels);
@@ -602,13 +612,20 @@ export function initRsvp(prefersReducedMotion: boolean): void {
         return;
       }
 
-      highlightEntryId = typeof data?.entry?.id === 'number' ? data.entry.id : null;
+      const createdEntry = data?.entry as RsvpEntry | undefined;
+      highlightEntryId = typeof createdEntry?.id === 'number' ? createdEntry.id : null;
       setFeedback('Terima kasih! Konfirmasi dan doa restu Anda telah tersimpan.', 'success');
       if (messageInput) {
         messageInput.value = '';
         syncCharCount();
       }
-      await loadRsvps();
+      if (createdEntry) {
+        allEntries = [createdEntry, ...allEntries.filter((e) => e.id !== createdEntry.id)];
+        renderSummary(data.summary);
+        renderEntries();
+      } else {
+        await loadRsvps();
+      }
     } catch (err) {
       const isTimeout = err instanceof DOMException && err.name === 'TimeoutError';
       setFeedback(
