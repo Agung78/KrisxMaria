@@ -73,7 +73,7 @@ export function initAudio(prefersReducedMotion: boolean): AudioController {
     toggleBtn.setAttribute('aria-pressed', String(isPlaying));
     toggleBtn.setAttribute(
       'aria-label',
-      isPlaying ? 'Jeda musik latar Gamelan Bali' : 'Putar musik latar Gamelan Bali',
+      isPlaying ? 'Jeda musik latar' : 'Putar musik latar',
     );
   }
 

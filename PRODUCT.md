@@ -43,7 +43,7 @@ Primarily shared via personalized WhatsApp links (`?to=Nama+Tamu`) and opened on
   - Direct Google Maps links for both Gianyar venues.
   - One-tap Add-to-Calendar (`.ics` download + Google Calendar link) for both events.
   - **Live RSVP & *Ucapan* (Wishes) wall** backed by free **Neon Postgres** via an Astro serverless API route (`/api/rsvp`) on Vercel, with local file-backed fallback during dev when `DATABASE_URL` is unset.
-  - Background **Balinese gamelan/rindik** audio (`public/audio/gamelan-bali.mp3`, transcoded from CC0 1.0 `Bali_xylophone.ogg` on Wikimedia Commons) triggered on gate open with a floating play/pause toggle.
+  - Background music (`public/audio/background-music.{m4a,mp3}`, restored from a personal recording; 96k AAC + 112k MP3 fallback) triggered on gate open with a floating play/pause toggle.
 - **Confirmed OFF (non-goals for v1 unless requested later):**
   - Digital Gift / *Amplop Digital* (bank account / QRIS).
   - English bilingual toggle (`ID | EN`).
